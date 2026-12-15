@@ -15,9 +15,9 @@ How to record a run: in each test of the current run, mark exactly one box of th
   2. Run it a second time.
   3. Open a new agent session and ask "which skills do you have?".
 - **Expected**:
-  - The first run shows `+` or `=` for `dev-cycle`, `dev-cycle-protocol`, `product-inception`, `plan-memory`, `backlog`, `code-review`, `software-design`, `architecture-docs`, `quality-assurance`, `devops-release`, `user-docs`, `session-memory` and `folder-sync` in every target folder.
+  - The first run shows `+` or `=` for `dev-cycle`, `dev-cycle-protocol`, `product-inception`, `plan-memory`, `backlog`, `code-review`, `software-design`, `architecture-docs`, `quality-assurance`, `devops-release`, `user-docs`, `session-memory`, `folder-sync` and `gedo-feedback` in every target folder.
   - The second run shows only `=`.
-  - The agent lists the ten skills.
+  - The agent lists the fourteen skills.
 - **Result** (v2.10.0-rc.1): [ ] Pass [x] Fail [ ] Blocked
 - **Notes**: Ran in a clean HOME on Linux. Step 1 as written fails: `~/.ai-code-agent-skills/install.sh` gives "Permission denied" because install.sh is stored without the executable bit (mode 100644; the README shows the same command). With `bash install.sh` every skill is linked with `+` in the three targets and the second run shows only `=`; 14 skills, not ten. Step 3 not run in a separate agent session.
 
