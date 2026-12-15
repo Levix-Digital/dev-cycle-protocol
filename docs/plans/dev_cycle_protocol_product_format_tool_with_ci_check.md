@@ -3,10 +3,10 @@ plan_id: dev_cycle_protocol_product_format_tool_with_ci_check
 project: dev-cycle-protocol
 title: 'Product format: command-line tool used from inside the coding agent, with a required CI check'
 version: 3.0.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-15T05:20:07'
-updated_at: '2026-12-15T05:30:14'
+updated_at: '2026-12-15T05:48:24'
 session_id: null
 tags: []
 supersedes: null
@@ -30,7 +30,9 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: M5 Pull request and messages
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-15T05:20:07'
   by: LeviGuilherme
@@ -51,6 +53,13 @@ status_log:
 - at: '2026-12-15T05:30:14'
   by: LeviGuilherme
   note: Milestone 'M4 Remaining documents and constitution' completed
+- at: '2026-12-15T05:48:24'
+  by: LeviGuilherme
+  note: Milestone 'M5 Pull request and messages' completed
+- at: '2026-12-15T05:48:24'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Product format: a command-line tool used from inside the coding agent, with a required CI check
