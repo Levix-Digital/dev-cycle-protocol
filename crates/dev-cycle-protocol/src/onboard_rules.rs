@@ -147,7 +147,10 @@ pub fn setup_items(state: &Value, new: bool) -> Vec<(&'static str, String, Strin
         );
     }
     let agent = get(state, "agent");
-    if get(agent, "name").py_eq(&Value::str("claude-code"))
+    // A new repository goes straight to product inception, which turns the attribution off
+    // when it initializes the repository (product-inception, Phase 0).
+    if !new
+        && get(agent, "name").py_eq(&Value::str("claude-code"))
         && !get(agent, "attribution_hidden").truthy()
     {
         item(
@@ -638,6 +641,19 @@ mod tests {
             "Start the product from the idea: an app where families keep their photos"
         );
         assert!(recommendation(&s, None).get_or_none("ask").truthy());
+    }
+
+    #[test]
+    fn new_repository_in_claude_code_starts_phase_0_without_the_attribution_item() {
+        let s = json(
+            r#"{"repo": {"git": false, "commits": 0, "has_code": false}, "config": {"exists": false},
+                "baseline": {}, "speckit": {"state": "undecided", "uv": true},
+                "agent": {"name": "claude-code", "attribution_hidden": false}}"#,
+        );
+        let rec = recommendation(&s, Some("an app where families keep their photos"));
+        assert!(matches!(rec.get_or_none("ask"), Value::Bool(false)));
+        assert_eq!(field(&rec, "recommended"), "inception");
+        assert!(!keys(&options(&s, Some("x"))).contains(&"attribution".to_string()));
     }
 
     #[test]

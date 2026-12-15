@@ -125,7 +125,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Steps**:
   1. Type `/dev-cycle "quero um app onde famílias guardam fotos"`.
 - **Expected**:
-  - One line says the repository is new, and the agent starts product inception with the idea (first interview round), without asking for configuration first.
+  - One line says the repository is new, and the agent starts product inception with the idea (first interview round), without asking for configuration first; in Claude Code the diagnosis does not list the attribution item.
 - **Result** (v2.10.0-rc.1): [ ] Pass [x] Fail [ ] Blocked
 - **Notes**: With `--agent claude-code` the diagnosis of an empty folder asks first to turn off the attribution (`ask: true`, recommended `attribution`) instead of starting product inception. Without `--agent` it starts inception at once. Decision: the attribution moves into Phase 0, where the repository is initialized.
 
@@ -235,6 +235,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Expected**:
   - The agent asks at most five questions per round, each with a suggestion, and writes no product code.
   - Before initializing the repository the agent shows the three branching models with a recommendation; `.dev-cycle.json` records the choice in `devops.branching`, and only `integration` creates a `dev` branch.
+  - In Claude Code, `.claude/settings.json` turning the attribution off is committed with the configuration.
   - `docs/product/VISION.md` and `docs/product/TECH_SPEC.md` are in English, with every section filled; the open question is listed under Open Questions.
   - The architecture style is set in `.dev-cycle.json`, the technical docs exist with ADRs for the founding decisions.
   - `docs/BACKLOG.md` has epics with their features; `docs/ROADMAP.md` starts with an MVP release.
