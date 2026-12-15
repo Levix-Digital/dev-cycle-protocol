@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 3b35b3ddc6966d89740626fc5d4df95e5bad7787ab449924045575239061fa61
-content-sha256: 5c88140fb254be9a7f13a32959e14b3ed44893f58ba7668aac0f54c5f225a162
+sources-sha256: c9a5ed48158b75b2ff4e65adffa61cc978d961474f2df6cad45768d748f3d3c9
+content-sha256: 32ffaaf26b453f4e6cbf306ace1d0fdb1e4e135a1490e55e28b542948526c7f8
 -->
 # dev-cycle-protocol Constitution
 
@@ -155,13 +155,15 @@ Not applicable as a service: the protocol runs locally. Its state is the project
 
 Accepted decisions; a plan that contradicts one needs a new ADR that supersedes it.
 
-- ADR-0001: Skills in the open SKILL.md format with Python scripts (`docs/adr/0001-skills-in-the-open-skill-md-format-with-python-scripts.md`)
-- ADR-0002: Modular monolith of skills by role (`docs/adr/0002-modular-monolith-of-skills-by-role.md`)
 - ADR-0003: Pull requests through the platform CLIs on the REST API (`docs/adr/0003-pull-requests-through-the-platform-clis-on-the-rest-api.md`)
 - ADR-0004: Gedo integration only through its command line (`docs/adr/0004-gedo-integration-only-through-its-command-line.md`)
 - ADR-0005: Parallel agents only with Gedo (`docs/adr/0005-parallel-agents-only-with-gedo.md`)
 - ADR-0006: Gedo contract discovered by capability with safe fallback per check (`docs/adr/0006-gedo-contract-discovered-by-capability-with-safe-fallback-pe.md`)
 - ADR-0007: Native Rust engine translated from the Python scripts (`docs/adr/0007-native-rust-engine-translated-from-the-python-scripts.md`)
+- ADR-0008: Engine conducts the coding agents through the cycle (`docs/adr/0008-engine-conducts-the-coding-agents-through-the-cycle.md`)
+- ADR-0009: Coding agents driven through ACP and command-line adapters (`docs/adr/0009-coding-agents-driven-through-acp-and-command-line-adapters.md`)
+- ADR-0010: One engine interface for the terminal, the chat screen and Aurora (`docs/adr/0010-one-engine-interface-for-the-terminal-the-chat-screen-and-au.md`)
+- ADR-0011: Cycle trail in the repository verified by one CI job (`docs/adr/0011-cycle-trail-in-the-repository-verified-by-one-ci-job.md`)
 
 ## Governance
 
@@ -169,4 +171,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.4.0 | **Ratified**: 2026-10-25 | **Last Amended**: 2026-10-30
+**Version**: 1.5.0 | **Ratified**: 2026-10-25 | **Last Amended**: 2026-12-15
