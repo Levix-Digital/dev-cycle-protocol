@@ -65,15 +65,13 @@ ADR-0008 (2026-11-14) made the `dcp` engine the conductor of the cycle: it start
 - **MCP server as the main interface (FEAT-009)**: typed tools, but one more thing to register in every agent, and no stronger than the command line.
 - **A harness that calls model APIs**: rejected in ADR-0008 for reasons that still hold.
 
-### Open questions for the owner at plan approval
+### Decisions on the points raised after the format was chosen (owner, 2026-12-14)
 
-Each one carries the recommendation that the new decision record will state unless the owner changes it.
-
-- **Q1 — How is a user gate known to be approved by a person?** Inside a session the agent has the shell and can type the approval. Recommendation: the approval that the CI job accepts is one made by a person on the platform (the approval of the pull request that carries the plan, or of the release environment) or a Hub attestation; the local record is kept as evidence of what was answered, never as proof.
-- **Q2 — Small changes and emergencies.** Recommendation: the short path stays, with the exact conditions the CI job checks for it (size, no interface or data change, tests green); and an emergency path exists for an urgent production fix, which merges with a recorded reason and an approver and opens a blocking item to regularize afterwards.
-- **Q3 — Work done out of order.** Recommendation: a regularization command takes existing work through the phases it skipped (plan written and approved after the fact, review in a fresh context, tests) and records in the trail that it was regularized; the work is never thrown away.
-- **Q4 — A developer with no coding agent.** Recommendation: every command works for a person at the terminal, with readable output next to `--json`; the CI job applies to them the same way.
-- **Q5 — Headless review in the CI job (level `ci` of D7).** It is the one place where `dcp` would start a coding agent, with no interface to compete with. Recommendation: accept it as a later release with its own decision record, starting with one agent; until then the levels are `subagent` and `session`.
+- **D11 — A user gate is proven by a person's approval outside the session.** Inside a session the agent has the shell and can type an approval. The approval that the CI job accepts is one made by a person on the platform (the approval of the pull request that carries the plan, or of the release environment) or a Hub attestation; the local record is kept as evidence of what was answered, never as proof.
+- **D12 — Small and urgent changes have their own paths, and neither one lets the architecture or the documentation drift.** The short path stays, with the exact conditions the CI job checks for it (size, no interface or data change, tests green). An emergency path exists for an urgent production fix: it merges with a recorded reason and an approver and opens a blocking item to regularize afterwards. On every path, the short and the emergency ones included, the CI job runs the design check, the documentation checks and the drift detection against the approved plans and decision records; a change that crosses a layer, contradicts a decision record or leaves a technical document describing something else does not merge on the short path, and on the emergency path it is recorded as a finding that the regularization must close before the next release.
+- **D13 — Work done out of order is regularized, never thrown away.** A regularization command takes existing work through the phases it skipped (plan written and approved after the fact, review in a fresh context, tests, documentation) and records in the trail that it was regularized.
+- **D14 — Every command works for a person at the terminal.** A developer with no coding agent runs the same commands, with readable output next to `--json`, and the CI job applies to them the same way.
+- **D15 — Headless review in the CI job is accepted as a later release.** It is level `ci` of D7 and the one place where `dcp` starts a coding agent, with no interface to compete with. It gets its own decision record when planned and starts with one agent; until then the levels are `subagent` and `session`.
 
 ## 2. Design
 
@@ -138,8 +136,8 @@ Decision records, written with `architecture-docs`:
 
 - **Command-line tool used from inside the coding agent, with a required CI check** (D1 to D5, D10): supersedes ADR-0008, ADR-0009 and ADR-0010; lists what is kept from ADR-0008.
 - **Project set up by `dcp init`, with the protocol's files governed by review** (D6, D8, D9): amends ADR-0011's footprint and its rule on which configuration the CI job reads.
-- **Review in a fresh context at a recorded level** (D7, Q5).
-- **Evidence of the user's gates and the paths for small, urgent and out-of-order work** (Q1 to Q4), written as the owner answers them.
+- **Review in a fresh context at a recorded level** (D7, D15).
+- **Evidence of the user's gates and the paths for small, urgent and out-of-order work, with no drift of architecture or documentation on any path** (D11 to D14).
 
 ADR-0011 stays accepted and gains the amendments above. The architecture index is rebuilt.
 
@@ -163,7 +161,7 @@ No workflow changes and no version bump: this is a documentation change inside t
 
 - Superseded: FEAT-034 (conductor), FEAT-035 (adapters and catalog), FEAT-036 (onboarding that assigns agents to roles), FEAT-037 (events interface and conducting terminal client), FEAT-039 (chat screen), IMP-017 (skills mode removed); EPIC-012 renamed from "Conducted cycle".
 - Kept and amended: FEAT-038 (trail and CI job: base-branch configuration, minimum review level, gate evidence), FEAT-023 and FEAT-024 (their dependency on the conductor becomes the levels of D7), FEAT-028, FEAT-017, FEAT-018, FEAT-019, IMP-011, IMP-012.
-- New items: state machine and phase contracts served by `dcp status` and `dcp next`, usable by a person; `dcp init` with the instruction and bridge files, the pinned version and the repair run; one entry skill, with phase instructions from the binary; fresh-context review at the three levels; scheduled conformance test per agent (instructions read, `dcp status` called, sub-agent started); governance of the protocol's files (review rule, Hub-signed policy); regularization of out-of-order work; short and emergency paths in the trail verification; headless review in the CI job; `dcp mcp` (low priority).
+- New items: state machine and phase contracts served by `dcp status` and `dcp next`, usable by a person; `dcp init` with the instruction and bridge files, the pinned version and the repair run; one entry skill, with phase instructions from the binary; fresh-context review at the three levels; scheduled conformance test per agent (instructions read, `dcp status` called, sub-agent started); governance of the protocol's files (review rule, Hub-signed policy); regularization of out-of-order work; short and emergency paths in the trail verification, with the design, documentation and drift checks on every path; headless review in the CI job; `dcp mcp` (low priority).
 - Roadmap: v2.11.0 keeps its items under the name "Foundations for the protocol as a tool"; v3.0.0 becomes "Protocol as a tool" (state machine and phase contracts, `dcp init`, one entry skill, trail and CI job, governance of the protocol's files); v3.1.0 becomes "Independent review" (fresh-context review, conformance test, regularization, short and emergency paths) in place of the chat screen; later releases keep their items, with the wording that names the conductor adjusted.
 
 **M4 — Remaining documents and the constitution.** `TECDOC.md`, the cycle architecture page, README and guides where they name the conducted cycle; constitution generated again; every checker of section 4 run.
