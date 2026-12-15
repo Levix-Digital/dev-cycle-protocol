@@ -30,4 +30,5 @@ Read by every skill. The guard is called by `pr_sync` before posting and by chec
 ## Decisions
 
 - [ADR-0002](../adr/0002-modular-monolith-of-skills-by-role.md): the shared kernel stays small and backward compatible
-- [ADR-0008](../adr/0008-engine-conducts-the-coding-agents-through-the-cycle.md): from v3.0.0 the engine conducts the coding agents; the kernel rule of ADR-0002 is kept for the role crates
+- [ADR-0012](../adr/0012-command-line-tool-used-from-inside-the-coding-agent-with-a-r.md): from v3.0.0 the protocol is a command-line tool used from inside the coding agent; one crate per role with the small shared kernel is kept
+- [ADR-0013](../adr/0013-project-set-up-by-dcp-init-with-the-protocol-s-files-governe.md): `dcp init` sets up the project, `.dev-cycle.json` pins the `dcp` version and changes only through an approved pull request

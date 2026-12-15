@@ -37,7 +37,8 @@ The diagnosis never writes. Competing work comes first, in this order: a plan in
 - [ADR-0004](../adr/0004-gedo-integration-only-through-its-command-line.md): Gedo only through its command line
 - [ADR-0005](../adr/0005-parallel-agents-only-with-gedo.md): parallel agents only with Gedo
 - [ADR-0006](../adr/0006-gedo-contract-discovered-by-capability-with-safe-fallback-pe.md): Gedo commands discovered by capability, safe fallback per check, `dc.*` labels
-- [ADR-0008](../adr/0008-engine-conducts-the-coding-agents-through-the-cycle.md): from v3.0.0 the engine conducts the coding agents; replaces ADR-0001 and ADR-0002
-- [ADR-0009](../adr/0009-coding-agents-driven-through-acp-and-command-line-adapters.md): coding agents driven through ACP and command-line adapters
-- [ADR-0010](../adr/0010-one-engine-interface-for-the-terminal-the-chat-screen-and-au.md): one engine interface for the terminal, the chat screen and Aurora
+- [ADR-0012](../adr/0012-command-line-tool-used-from-inside-the-coding-agent-with-a-r.md): from v3.0.0 the protocol is a command-line tool used from inside the coding agent, with a required CI check; the engine serves one phase at a time and the skills become one entry skill
+- [ADR-0013](../adr/0013-project-set-up-by-dcp-init-with-the-protocol-s-files-governe.md): project set up by `dcp init`, with the protocol's files governed by review
+- [ADR-0014](../adr/0014-review-in-a-fresh-context-at-a-recorded-level.md): review in a fresh context at a recorded level
+- [ADR-0015](../adr/0015-gate-evidence-from-outside-the-session-and-paths-for-small-u.md): gate evidence from outside the session and paths for small, urgent and out-of-order work
 - [ADR-0011](../adr/0011-cycle-trail-in-the-repository-verified-by-one-ci-job.md): cycle trail in the repository verified by one CI job

@@ -40,7 +40,8 @@ At every gate, you decide. The agent proposes, the protocol checks, you approve.
 ## Coming soon
 
 - **Guardrails for agent-written code:** pull requests blocked on invented or vulnerable dependencies, weakened tests, changes outside the plan and insecure code.
-- **A conducted cycle:** the engine starts the coding agent and model you choose for each role, checks every result itself and records the cycle in a trail that one CI job verifies. A minimal chat screen follows it.
+- **One command to adopt, one check to enforce:** `dcp init` sets up the project, the `dcp` tool hands your coding agent one phase at a time, and one required CI job refuses the merge of any change that skipped the cycle, for every developer and every agent.
+- **Independent review:** every review runs in a fresh context, so the one who reviews is never the one who wrote.
 - **A cycle that measures itself:** automatic metrics per phase, production bugs and CI failures coming back as triaged items, and a security attack on every release candidate.
 - **Parallel agents** with Gedo, each on its own stream of work, without collisions.
 
