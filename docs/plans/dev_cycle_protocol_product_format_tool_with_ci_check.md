@@ -3,10 +3,10 @@ plan_id: dev_cycle_protocol_product_format_tool_with_ci_check
 project: dev-cycle-protocol
 title: 'Product format: command-line tool used from inside the coding agent, with a required CI check'
 version: 3.0.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T05:20:07'
-updated_at: '2026-12-15T05:20:07'
+updated_at: '2026-12-15T05:28:29'
 session_id: null
 tags: []
 supersedes: null
@@ -14,9 +14,13 @@ superseded_by: null
 parent_plan_id: null
 milestones:
 - name: M1 Decision records
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: M2 Product baseline
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: M3 Backlog and roadmap
   done: false
 - name: M4 Remaining documents and constitution
@@ -31,6 +35,12 @@ status_log:
 - at: '2026-12-15T05:26:33'
   by: LeviGuilherme
   note: 'Approved with open bugs before new work BUG-007: Owner, 2026-12-14: documentation-only plan that records the product format decision; BUG-007 is unrelated and stays open'
+- at: '2026-12-15T05:28:27'
+  by: LeviGuilherme
+  note: Milestone 'M1 Decision records' completed
+- at: '2026-12-15T05:28:29'
+  by: LeviGuilherme
+  note: Milestone 'M2 Product baseline' completed
 ---
 
 # Product format: a command-line tool used from inside the coding agent, with a required CI check

@@ -14,20 +14,20 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Goal**: No release is published without the user's approval: every publishing environment has a required reviewer, checked at the release gate, and the agent never runs a publishing workflow
 - **Items**: IMP-014
 
-## v2.11.0: Foundations for the conducted cycle
+## v2.11.0: Foundations for the protocol as a tool
 - **Status**: planned
 - **Goal**: The engine binary is dcp and its printed texts name its commands, Spec Kit comes inside the dcp binary, offline, with no uv, Python, bash or PowerShell in the project, the developer always sees which phase, step and gate the protocol is on through standard status lines, Aurora Dev Suite reads each project's cycle state through dcp diagnose --json and its settings through dcp config, providers such as Aurora Dev Suite join the cycle through a generic extension point, and release candidates are published automatically after the merge gate
 - **Items**: ADJ-001, ADJ-003, ADJ-002, IMP-011, IMP-012, FEAT-028, FEAT-019, FEAT-017, FEAT-018, IMP-015
 
-## v3.0.0: Conducted cycle
+## v3.0.0: Protocol as a tool
 - **Status**: planned
-- **Goal**: The dcp engine conducts the coding agents through the cycle: it decides the phase, starts the agent and model chosen for each role in its own context and with only that phase's permissions, checks every result itself and makes the commits and pull requests, so a phase cannot be skipped; five coding agents are verified and any agent that speaks the Agent Client Protocol can be added; the onboarding proves the setup before the first cycle; the cycle runs from the terminal on a local machine or in a cloud session; one CI job verifies the trail of every pull request; and the skills mode is removed
-- **Items**: FEAT-034, FEAT-035, FEAT-036, FEAT-037, FEAT-038, IMP-017
+- **Goal**: The protocol is a command-line tool used from inside the coding agent, with a required CI check: one CI job verifies the trail of every pull request, so a change that skipped the cycle cannot be merged by any developer with any agent; the dcp engine keeps the state of the cycle and serves one phase at a time, in order, to a coding agent or to a person; dcp init sets up a project in one command, with the instruction and bridge files, the pinned dcp version and the review rule for the protocol's files; and the protocol's skills become one entry skill
+- **Items**: FEAT-038, FEAT-040, FEAT-041, IMP-018, FEAT-044
 
-## v3.1.0: Chat screen
+## v3.1.0: Fresh-context review and paths
 - **Status**: planned
-- **Goal**: The developer runs the cycle from a minimal chat screen with attachments, questions and gate approvals, and Aurora Dev Suite shows the same chat component in its project view
-- **Items**: FEAT-039
+- **Goal**: Every review runs in a fresh context at a level recorded in the trail, a scheduled test checks each verified coding agent against the protocol, work done out of order is regularized instead of thrown away, and the short and emergency paths are verified without letting the architecture or the documentation drift
+- **Items**: FEAT-042, FEAT-043, FEAT-045, FEAT-046
 
 ## v3.2.0: Guardrails for agent-written code
 - **Status**: planned
@@ -56,8 +56,8 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 
 ## v3.7.0: Independent verification
 - **Status**: planned
-- **Goal**: Every phase declares whether it runs with full or isolated context, the specification and plan are reviewed before gate 3 by reviewers that never saw the conversation, against testable pass rules, and a reviewer that did not run never counts as zero findings
-- **Items**: FEAT-023, FEAT-024, FEAT-025, IMP-009
+- **Goal**: Every phase declares whether it runs with full or isolated context, the specification and plan are reviewed before gate 3 by reviewers that never saw the conversation, against testable pass rules, a reviewer that did not run never counts as zero findings, and the review can run in the CI job, where the fresh context is verified
+- **Items**: FEAT-023, FEAT-024, FEAT-025, IMP-009, FEAT-047
 
 ## v3.8.0: Living context
 - **Status**: planned
