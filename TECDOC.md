@@ -42,10 +42,14 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0015](docs/adr/0015-gate-evidence-from-outside-the-session-and-paths-for-small-u.md) | Gate evidence from outside the session and paths for small, urgent and out-of-order work | accepted | v3.0.0 | 2026-12-14 |
+| [ADR-0014](docs/adr/0014-review-in-a-fresh-context-at-a-recorded-level.md) | Review in a fresh context at a recorded level | accepted | v3.0.0 | 2026-12-14 |
+| [ADR-0013](docs/adr/0013-project-set-up-by-dcp-init-with-the-protocol-s-files-governe.md) | Project set up by dcp init, with the protocol's files governed by review | accepted | v3.0.0 | 2026-12-14 |
+| [ADR-0012](docs/adr/0012-command-line-tool-used-from-inside-the-coding-agent-with-a-r.md) | Command-line tool used from inside the coding agent, with a required CI check | accepted | v3.0.0 | 2026-12-14 |
 | [ADR-0011](docs/adr/0011-cycle-trail-in-the-repository-verified-by-one-ci-job.md) | Cycle trail in the repository verified by one CI job | accepted | v3.0.0 | 2026-11-14 |
-| [ADR-0010](docs/adr/0010-one-engine-interface-for-the-terminal-the-chat-screen-and-au.md) | One engine interface for the terminal, the chat screen and Aurora | accepted | v3.0.0 | 2026-11-14 |
-| [ADR-0009](docs/adr/0009-coding-agents-driven-through-acp-and-command-line-adapters.md) | Coding agents driven through ACP and command-line adapters | accepted | v3.0.0 | 2026-11-14 |
-| [ADR-0008](docs/adr/0008-engine-conducts-the-coding-agents-through-the-cycle.md) | Engine conducts the coding agents through the cycle | accepted | v3.0.0 | 2026-11-14 |
+| [ADR-0010](docs/adr/0010-one-engine-interface-for-the-terminal-the-chat-screen-and-au.md) | One engine interface for the terminal, the chat screen and Aurora | superseded by ADR-0012 | v3.0.0 | 2026-11-14 |
+| [ADR-0009](docs/adr/0009-coding-agents-driven-through-acp-and-command-line-adapters.md) | Coding agents driven through ACP and command-line adapters | superseded by ADR-0012 | v3.0.0 | 2026-11-14 |
+| [ADR-0008](docs/adr/0008-engine-conducts-the-coding-agents-through-the-cycle.md) | Engine conducts the coding agents through the cycle | superseded by ADR-0012 | v3.0.0 | 2026-11-14 |
 | [ADR-0007](docs/adr/0007-native-rust-engine-translated-from-the-python-scripts.md) | Native Rust engine translated from the Python scripts | accepted | v2.10.0 | 2026-10-27 |
 | [ADR-0006](docs/adr/0006-gedo-contract-discovered-by-capability-with-safe-fallback-pe.md) | Gedo contract discovered by capability with safe fallback per check | accepted | v3.5.0 | 2026-10-25 |
 | [ADR-0005](docs/adr/0005-parallel-agents-only-with-gedo.md) | Parallel agents only with Gedo | accepted |  | 2026-10-25 |
