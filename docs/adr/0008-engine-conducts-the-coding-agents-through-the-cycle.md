@@ -1,12 +1,12 @@
 ---
 id: 8
 title: Engine conducts the coding agents through the cycle
-status: accepted
+status: superseded
 date: '2026-11-14'
 version: v3.0.0
 subsystems: [cycle, configuration]
 supersedes: [1, 2]
-superseded_by: []
+superseded_by: [12]
 amends: []
 amended_by: []
 ---

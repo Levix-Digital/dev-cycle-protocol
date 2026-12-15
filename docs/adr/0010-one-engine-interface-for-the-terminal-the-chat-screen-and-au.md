@@ -1,12 +1,12 @@
 ---
 id: 10
 title: One engine interface for the terminal, the chat screen and Aurora
-status: accepted
+status: superseded
 date: '2026-11-14'
 version: v3.0.0
 subsystems: [cycle]
 supersedes: []
-superseded_by: []
+superseded_by: [12]
 amends: []
 amended_by: []
 ---

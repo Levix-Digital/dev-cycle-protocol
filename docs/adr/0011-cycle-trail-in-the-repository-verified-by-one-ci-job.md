@@ -8,7 +8,7 @@ subsystems: [cycle, quality-release]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [13, 15]
 ---
 
 # ADR-0011: Cycle trail in the repository verified by one CI job
