@@ -28,6 +28,9 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2026-12-15T05:26:33'
+  by: LeviGuilherme
+  note: 'Approved with open bugs before new work BUG-007: Owner, 2026-12-14: documentation-only plan that records the product format decision; BUG-007 is unrelated and stays open'
 ---
 
 # Product format: a command-line tool used from inside the coding agent, with a required CI check
