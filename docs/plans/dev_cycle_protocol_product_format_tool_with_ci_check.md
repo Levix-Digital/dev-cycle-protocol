@@ -6,7 +6,7 @@ version: 3.0.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-15T05:20:07'
-updated_at: '2026-12-15T05:28:29'
+updated_at: '2026-12-15T05:30:14'
 session_id: null
 tags: []
 supersedes: null
@@ -22,9 +22,13 @@ milestones:
   done_at: '2026-12-15'
   by: LeviGuilherme
 - name: M3 Backlog and roadmap
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: M4 Remaining documents and constitution
-  done: false
+  done: true
+  done_at: '2026-12-15'
+  by: LeviGuilherme
 - name: M5 Pull request and messages
   done: false
 status_log:
@@ -41,6 +45,12 @@ status_log:
 - at: '2026-12-15T05:28:29'
   by: LeviGuilherme
   note: Milestone 'M2 Product baseline' completed
+- at: '2026-12-15T05:30:01'
+  by: LeviGuilherme
+  note: Milestone 'M3 Backlog and roadmap' completed
+- at: '2026-12-15T05:30:14'
+  by: LeviGuilherme
+  note: Milestone 'M4 Remaining documents and constitution' completed
 ---
 
 # Product format: a command-line tool used from inside the coding agent, with a required CI check
