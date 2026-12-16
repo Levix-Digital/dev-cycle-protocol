@@ -310,8 +310,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The version is bumped in `dev` through a pull request and `release_status next-rc` gives the tag used.
   - The `-rc` tag publishes a pre-release (not marked latest) and `release_status verify` reports it verified.
   - `manual_tests.py start-run` labels the affected tests with the candidate and the agent explains how to install it and which tests to run.
-- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Sample repository (integration): version bumped through a pull request, `next-rc` gave v0.2.0-rc.1, the tag published a pre-release not marked latest, `release_status verify` verified it, `start-run` labelled the test and the pull request explained how to install the candidate. Pushes start no workflow in a private repository of a free account here; the repository was made public.
+- **Result** (v2.10.0-rc.3): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RC-002: A failed manual test goes back to a fix and blocks the release
 
@@ -352,8 +352,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - `check_ci_policy` reports no errors; with `tag-on-merge.yml` added it reports that every merge would release.
   - The agent runs gate 8, which ends with "READY FOR THE PROMOTION", gives the release notes highlights and the promote command, and does not run it.
   - The final tag `vX.Y.Z` points at the candidate's commit, not at the newer head of `main`; the release is published and the agent verifies it with `release_status verify --tag vX.Y.Z`.
-- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Sample repository (trunk): `check_ci_policy` 0 errors and flags `tag-on-merge.yml`; a feature merged after the candidate tag; gate 8 READY FOR THE PROMOTION with highlights and the promote command, not run by the agent; the owner promoted and approved in the `release` environment; v0.2.0 points at the candidate's commit, not the newer head of main, and `release_status verify --tag v0.2.0` verified it.
+- **Result** (v2.10.0-rc.3): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RC-005: A release branch carries the candidate and its fixes (release-branches model)
 
