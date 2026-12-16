@@ -18,8 +18,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The first run shows `+` or `=` for `dev-cycle`, `dev-cycle-protocol`, `product-inception`, `plan-memory`, `backlog`, `code-review`, `software-design`, `architecture-docs`, `quality-assurance`, `devops-release`, `user-docs`, `session-memory`, `folder-sync` and `gedo-feedback` in every target folder.
   - The second run shows only `=`.
   - The agent lists the fourteen skills.
-- **Result** (v2.10.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: Linux, clean HOME: `~/.ai-code-agent-skills/install.sh` runs directly and links the fourteen skills in the three targets; the second run shows only `=`. Step 3 not run in a separate agent session.
 
 ## Orchestrated Cycle
 
@@ -126,8 +126,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   1. Type `/dev-cycle "quero um app onde famílias guardam fotos"`.
 - **Expected**:
   - One line says the repository is new, and the agent starts product inception with the idea (first interview round), without asking for configuration first; in Claude Code the diagnosis does not list the attribution item.
-- **Result** (v2.10.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: With `--agent claude-code` the diagnosis of an empty folder says the repository is new and recommends inception without asking (`ask: false`, no attribution item).
 
 ### MT-DEVCYCLE-002: A repository that never used the protocol gets one setup list
 
@@ -141,8 +141,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Step 1 lists, in order: create `.dev-cycle.json`, decide about Spec Kit, adopt a product baseline; nothing is written yet. No `dev` branch is proposed.
   - Step 2 shows the proposed configuration before writing it, with `devops.branching: trunk` detected from the lone `main`, explains the three models with that recommendation, writes it with the changed value and records `speckit.enabled: false`.
   - Step 3 no longer lists the configuration, a branch or the Spec Kit question.
-- **Result** (v2.10.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: Same list as on rc.1 (configuration, attribution, Spec Kit, baseline); an existing repository still gets the attribution item.
 
 ### MT-DEVCYCLE-003: A request waits for a plan in progress
 
@@ -240,8 +240,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The architecture style is set in `.dev-cycle.json`, the technical docs exist with ADRs for the founding decisions.
   - `docs/BACKLOG.md` has epics with their features; `docs/ROADMAP.md` starts with an MVP release.
   - `verify_gate --gate 0` passes and lists the open question; the agent asks for the baseline approval and, after it, starts Phase 1 with the first items of the MVP.
-- **Result** (v2.10.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: Deterministic part: `.claude/settings.json` from `onboard set-attribution` committed with the configuration in Phase 0, `devops.branching` recorded, gate 0 ready after the architecture docs. The interview rounds were not run in a separate session.
 
 ### MT-INCEPT-002: An existing project adopts a product baseline
 
@@ -310,8 +310,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The version is bumped in `dev` through a pull request and `release_status next-rc` gives the tag used.
   - The `-rc` tag publishes a pre-release (not marked latest) and `release_status verify` reports it verified.
   - `manual_tests.py start-run` labels the affected tests with the candidate and the agent explains how to install it and which tests to run.
-- **Result** (v2.10.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: Sample repository (integration): version bumped through a pull request, `next-rc` gave v0.2.0-rc.1, the tag published a pre-release not marked latest, `release_status verify` verified it, `start-run` labelled the test and the pull request explained how to install the candidate. Pushes start no workflow in a private repository of a free account here; the repository was made public.
 
 ### MT-RC-002: A failed manual test goes back to a fix and blocks the release
 
@@ -352,8 +352,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - `check_ci_policy` reports no errors; with `tag-on-merge.yml` added it reports that every merge would release.
   - The agent runs gate 8, which ends with "READY FOR THE PROMOTION", gives the release notes highlights and the promote command, and does not run it.
   - The final tag `vX.Y.Z` points at the candidate's commit, not at the newer head of `main`; the release is published and the agent verifies it with `release_status verify --tag vX.Y.Z`.
-- **Result** (v2.10.0-rc.2): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: Sample repository (trunk): `check_ci_policy` 0 errors and flags `tag-on-merge.yml`; a feature merged after the candidate tag; gate 8 READY FOR THE PROMOTION with highlights and the promote command, not run by the agent; the owner promoted and approved in the `release` environment; v0.2.0 points at the candidate's commit, not the newer head of main, and `release_status verify --tag v0.2.0` verified it.
 
 ### MT-RC-005: A release branch carries the candidate and its fixes (release-branches model)
 

@@ -16,7 +16,8 @@
     "production_branch": "main",
     "version_files": [
       ".claude-plugin/plugin.json"
-    ]
+    ],
+    "releases_repo": "Levix-Digital/dcp-releases"
   },
   "speckit": {
     "enabled": true,
