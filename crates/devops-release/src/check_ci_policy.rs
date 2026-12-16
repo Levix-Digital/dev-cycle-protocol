@@ -48,6 +48,7 @@ static LINT_STEP_RE: LazyLock<Regex> = LazyLock::new(|| {
         r"(?:^|{NW})(clippy|cargo\s+fmt(?:{NWNL}[^\n]*)?--check|ruff|flake8|pylint|mypy|",
         r"black\s+--check|eslint|biome|prettier\s+--check|golangci-lint|go\s+vet|gofmt|",
         r"staticcheck|rubocop|ktlint|detekt|dotnet\s+format|shellcheck|codeql|",
+        r"node\s+(--check|-c)|tsc\s+--noEmit|",
         r"(npm|pnpm|yarn)\s+(run\s+)?lint|make\s+lint)(?:{NW}|$)"
     ))
 });
@@ -534,6 +535,10 @@ mod tests {
         assert!(LINT_STEP_RE.is_match("cargo fmt--check"));
         assert!(!LINT_STEP_RE.is_match("cargo fmtx --check"));
         assert!(!LINT_STEP_RE.is_match("cargo fmt\n--check"));
+        // BUG-008: a syntax check of the stack counts as static analysis.
+        assert!(LINT_STEP_RE.is_match("run: node --check src/index.js"));
+        assert!(LINT_STEP_RE.is_match("run: npx tsc --noEmit"));
+        assert!(!LINT_STEP_RE.is_match("run: node src/index.js"));
         assert!(TAG_PUSH_RE.is_match("git tag v1\n git push origin v1"));
         assert!(!TAG_PUSH_RE.is_match("git tagger; git push"));
         assert!(RC_TEST_RE.is_match("contains(tag, '-rc')"));
