@@ -7,7 +7,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v2.10.0: Native engine
 - **Status**: planned
 - **Goal**: Every script runs as a command of one Rust binary with exactly the same behavior, and the protocol needs no Python
-- **Items**: IMP-005, BUG-005, BUG-006, BUG-003, IMP-013
+- **Items**: IMP-005, BUG-005, BUG-006, BUG-003, IMP-013, BUG-008
 
 ## v2.10.1: Release approval enforced
 - **Status**: planned

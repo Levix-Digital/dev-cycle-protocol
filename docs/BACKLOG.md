@@ -21,6 +21,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: On a Node project whose CI has a Lint job running node --check, check_ci_policy warns that no workflow runs a linter. Seen in the v2.10.0-rc.2 acceptance on the sample project.
 
+### BUG-009: Gate 8 refuses a low bug the user moved to a later release
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-16, 2.10.0-rc.2
+- **Plan**: -
+- **Description**: dev-cycle-protocol says a low bug of the release moved on is the user's decision, and gate 8 lists the open items of the release for the user to move or finish. But with backlog.bug_deadline next_release, gate 8 reports a low bug scheduled in a later release as not triaged ('scheduled for v2.10.1; the deadline is v2.10.0') and fails, and --accept-open-bugs does not cover it, so the only way through is to keep the bug in the release or to fix it. Seen on v2.10.0 with BUG-008. The deadline should accept a bug the user moved on with a recorded reason (or gate 8 should take --accept-open-bugs for it), and the skill and docs/configuration.md should say the same thing.
+
 ## Features
 
 ### FEAT-001: Pull request review on Bitbucket, Azure DevOps and Gitea
