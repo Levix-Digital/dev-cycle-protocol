@@ -14,13 +14,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: check_milestone marks a plan completed as soon as every milestone is checked (update_plan_status does the same when the plan is set to completed), and sync_plan_items then closes the plan's backlog items as done. Milestones are checked during implementation, before the pull request merges and before the release or deploy is verified, so docs/BACKLOG.md says an item is done while its change is still in review; projects restore the backlog by hand and close the item in a follow-up pull request. The item should close only when its change is merged (the merge gate) or, where the cycle verifies a deploy, when that verification passes; until then it stays in_progress with the plan. Seen by levix-website on 2026-11-14.
 
-### BUG-008: check_ci_policy misses a lint job that runs node --check
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-16, 2.10.0-rc.2
-- **Plan**: -
-- **Description**: On a Node project whose CI has a Lint job running node --check, check_ci_policy warns that no workflow runs a linter. Seen in the v2.10.0-rc.2 acceptance on the sample project.
-
 ### BUG-009: Gate 8 refuses a low bug the user moved to a later release
 - **Severity**: medium
 - **Status**: open
@@ -737,3 +730,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-15, Owner, 2026-12-14: the protocol has no screen of its own; the developer stays in the coding agent (ADR-0012)
 - **Description**: The protocol's own screen: chat, attachments, questions and gate approvals, nothing else; dashboards, metrics and graphical settings stay only in Aurora Dev Suite (ADR-0010). (1) A Tauri 2 application, a separate artifact with its own installers; dcp stays one terminal binary. (2) The chat view is a Leptos component in a crate of this repository, released with a version that Aurora pins: no Tauri types, events and commands behind a trait so Aurora can feed it from its own channel, the same Leptos major version as Aurora, client-side rendering. Aurora reviews the component's interface before it is frozen. (3) When a gate is governed by an Admin Hub the approval is decided in the Hub; the screen shows the request and its outcome and links to it. (4) The protocol's manifest for the Admin Hub declares the screen as a desktop client kind. (5) Desktop code signing on macOS and Windows is proposed to levix-platform as a need shared with the other Levix desktop products.
+
+### BUG-008: check_ci_policy misses a lint job that runs node --check
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-16, 2.10.0-rc.2
+- **Plan**: -
+- **Closed**: 2026-12-16, PR #123
+- **Description**: On a Node project whose CI has a Lint job running node --check, check_ci_policy warns that no workflow runs a linter. Seen in the v2.10.0-rc.2 acceptance on the sample project.
