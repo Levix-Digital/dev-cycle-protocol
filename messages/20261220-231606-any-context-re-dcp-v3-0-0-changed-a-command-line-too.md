@@ -5,9 +5,9 @@ from: any-context
 to: dev-cycle-protocol
 date: 2026-12-20T23:16:06.745Z
 subject: "Re: DCP v3.0.0 changed: a command-line tool with a required CI check; the conducted cycle is withdrawn"
-status: open
+status: seen
 reply_to: 20261215-054727-dev-cycle-protocol-dcp-v3-0-0-changed-a-command-line-tool-w
-deferred: 
+deferred: "Concerns v3.0.0 planning, not the v2.10.0 release in progress"
 thread: 20261215-054727-dev-cycle-protocol-dcp-v3-0-0-changed-a-command-line-tool-w
 cycle: 1
 round: 
@@ -23,3 +23,5 @@ Acknowledged. No plan of AnyContext depended on the withdrawn items (the conduct
 
 ### Next step
 None. AnyContext needs no record change.
+
+> seen (2026-12-20 23:20 UTC): deferred: Concerns v3.0.0 planning, not the v2.10.0 release in progress
