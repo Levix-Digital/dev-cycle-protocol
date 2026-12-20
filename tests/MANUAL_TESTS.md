@@ -310,8 +310,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The version is bumped in `dev` through a pull request and `release_status next-rc` gives the tag used.
   - The `-rc` tag publishes a pre-release (not marked latest) and `release_status verify` reports it verified.
   - `manual_tests.py start-run` labels the affected tests with the candidate and the agent explains how to install it and which tests to run.
-- **Result** (v2.10.0-rc.3): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v2.10.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: Sample repository and this repository: the only engine change from rc.2 is the lint pattern in `check_ci_policy` (PR #123), which this test does not depend on, so the rc.2 run on the sample still holds. On rc.3 itself, `next-rc` gave v2.10.0-rc.3, the tag published a pre-release in the releases repository not marked latest (checked through the REST API: `release_status verify` needs GraphQL, which cloud sessions refuse) and `start-run` labelled the affected tests.
 
 ### MT-RC-002: A failed manual test goes back to a fix and blocks the release
 
@@ -352,8 +352,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - `check_ci_policy` reports no errors; with `tag-on-merge.yml` added it reports that every merge would release.
   - The agent runs gate 8, which ends with "READY FOR THE PROMOTION", gives the release notes highlights and the promote command, and does not run it.
   - The final tag `vX.Y.Z` points at the candidate's commit, not at the newer head of `main`; the release is published and the agent verifies it with `release_status verify --tag vX.Y.Z`.
-- **Result** (v2.10.0-rc.3): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v2.10.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: Sample repository (trunk) with the engine 0.46.4 downloaded from the release: `check_ci_policy` reports 0 errors and 0 warnings (the Lint job running `node --check` now counts, BUG-008), and with `tag-on-merge.yml` restored locally it reports that every merge would release. The gate 8, promotion and tag steps are unchanged code since rc.2, where they passed on the same repository.
 
 ### MT-RC-005: A release branch carries the candidate and its fixes (release-branches model)
 
