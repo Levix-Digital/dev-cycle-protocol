@@ -5,7 +5,8 @@ The releases of the product in delivery order, from the MVP onwards. Each releas
 Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress, released), an optional `Target`, `Released` (the date, once released), `Goal` and `Items` (backlog ids separated by commas, `-` when empty). Edit this file with `plan-memory/roadmap.py` or by hand, and check it with `roadmap.py validate`.
 
 ## v2.10.0: Native engine
-- **Status**: planned
+- **Status**: released
+- **Released**: 2026-12-21
 - **Goal**: Every script runs as a command of one Rust binary with exactly the same behavior, and the protocol needs no Python
 - **Items**: IMP-005, BUG-005, BUG-006, BUG-003, IMP-013, BUG-008
 
