@@ -41,4 +41,5 @@ The diagnosis never writes. Competing work comes first, in this order: a plan in
 - [ADR-0013](../adr/0013-project-set-up-by-dcp-init-with-the-protocol-s-files-governe.md): project set up by `dcp init`, with the protocol's files governed by review
 - [ADR-0014](../adr/0014-review-in-a-fresh-context-at-a-recorded-level.md): review in a fresh context at a recorded level
 - [ADR-0015](../adr/0015-gate-evidence-from-outside-the-session-and-paths-for-small-u.md): gate evidence from outside the session and paths for small, urgent and out-of-order work
+- [ADR-0016](../adr/0016-scope-and-order-of-the-first-release-of-the-protocol-as-a-to.md): scope and order of v3.0.0; the short path first, the emergency path, the other platforms and the Hub parts later
 - [ADR-0011](../adr/0011-cycle-trail-in-the-repository-verified-by-one-ci-job.md): cycle trail in the repository verified by one CI job

@@ -8,7 +8,7 @@ subsystems: [cycle, configuration]
 supersedes: []
 superseded_by: []
 amends: [11]
-amended_by: []
+amended_by: [16]
 ---
 
 # ADR-0013: Project set up by dcp init, with the protocol's files governed by review

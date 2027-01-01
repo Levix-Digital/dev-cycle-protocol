@@ -24,7 +24,7 @@ Today each developer copes with prompts, personal checklists and manual review. 
 - One entry point (`/dev-cycle`, which from v3.0.0 runs `dcp status` and `dcp next`) that diagnoses the repository and says where to start; the user decides, the protocol guides and checks.
 - One command to adopt it: install the binary and run `dcp init` at the repository root (ADR-0013).
 - Deterministic gates (`0`, `3`, `rc`, `8`) and a merge gate instead of trusting the agent's word; from v3.0.0 the engine serves the phases in order and one required CI job verifies the trail of every pull request, so a change that skipped a phase cannot be merged, whoever wrote it and with whatever agent.
-- Roles (product, planner, architect, reviewer, QA, DevOps, writers), with every review from v3.0.0 run in a fresh context at a recorded level, so the one who reviews is not the one who wrote (ADR-0014).
+- Roles (product, planner, architect, reviewer, QA, DevOps, writers), with every review from v3.1.0 run in a fresh context at a recorded level, so the one who reviews is not the one who wrote (ADR-0014).
 - Decisions, plans, backlog and roadmap as files in the repository, shared by every agent and developer.
 - No lock-in to an agent or a model: plain Markdown, one portable binary, the coding agents the developer already has, any environment, GitHub and GitLab today.
 - With Gedo, parallel agents per milestone over entity-level streams; without Gedo, the same cycle runs in sequence.
@@ -54,7 +54,7 @@ Proprietary. The Dev Cycle Protocol and Gedo are two engines in separate reposit
 
 ## Scope
 
-- **Cycle and gates**: the entry command, phases 0 to 10, gates and the merge gate, configuration in `.dev-cycle.json`; from v3.0.0 the engine's state machine and phase contracts served one phase at a time, `dcp init`, the cycle trail and one CI job that verifies it, with paths for small, urgent and out-of-order work that never let the architecture or the documentation drift (ADR-0015).
+- **Cycle and gates**: the entry command, phases 0 to 10, gates and the merge gate, configuration in `.dev-cycle.json`; from v3.0.0 the engine's state machine and phase contracts served one phase at a time, `dcp init`, the cycle trail and one CI job that verifies it, with a path for small changes and, from v3.1.0, paths for urgent and out-of-order work, none of which let the architecture or the documentation drift (ADR-0015, ADR-0016).
 - **Product and planning**: product inception, backlog with epics, roadmap of releases, versioned plans with milestones and their dependencies.
 - **Pull requests and review**: the pull request as the channel, the protocol's code review, on GitHub, GitLab, Bitbucket, Azure DevOps and Gitea.
 - **Multi-agent orchestration**: every review in a fresh context (the agent's own sub-agent, a new session or the CI job); with Gedo, parallel milestones over streams and deep integration of Gedo's checks into the gates.
@@ -77,7 +77,7 @@ Proprietary. The Dev Cycle Protocol and Gedo are two engines in separate reposit
 ## Risks and Assumptions
 
 - **Gedo timing**: parallel work needs Gedo v0.5.0 (local streams and agent checkouts; v0.4.0 brings only the command line) and Gedo support for the project's language (Python in v0.6.0). Mitigation: the review in a fresh context ships first, in sequence; nothing in a release depends on an unreleased Gedo version.
-- **Agent and platform drift**: which instruction file each agent reads, how each one starts a sub-agent and the platform APIs change (GraphQL refused in some environments, for example). Mitigation: REST first, provider adapters behind one model, tests with recorded responses, and from v3.0.0 a scheduled conformance test against the newest version of each verified agent (ADR-0013).
+- **Agent and platform drift**: which instruction file each agent reads, how each one starts a sub-agent and the platform APIs change (GraphQL refused in some environments, for example). Mitigation: REST first, provider adapters behind one model, tests with recorded responses, and from v3.1.0 a scheduled conformance test against the newest version of each verified agent (ADR-0013).
 - **An agent that ignores the tool**: nothing stops it locally, and the developer finds out at the pull request. Mitigation: the instruction line and bridge files, the optional session-start hook, and regularization of the work instead of redoing it (ADR-0015).
 - **Process weight**: the full cycle may feel heavy for small changes. Mitigation: the short path, and onboarding in three levels (FEAT-006).
 - **Engine distribution**: the launcher needs the engine binary of its version, downloaded from the release (network access to GitHub on first use) or built with `cargo`. Mitigation: a checksum-verified cache per version, `DEV_CYCLE_BIN` for a binary built elsewhere, and the Python environment friction it replaced is gone (IMP-005, ADR-0007).

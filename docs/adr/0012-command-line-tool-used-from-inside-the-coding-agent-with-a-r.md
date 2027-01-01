@@ -8,7 +8,7 @@ subsystems: [cycle, configuration]
 supersedes: [8, 9, 10]
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [16]
 ---
 
 # ADR-0012: Command-line tool used from inside the coding agent, with a required CI check
