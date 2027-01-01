@@ -1,0 +1,6 @@
+{
+  "exit": 0,
+  "stdout": "usage: backlog.py close-merged [-h] [--dir DIR] [--plan PLAN] [--ref REF]\n                               [--deployed DEPLOYED]\n\noptions:\n  -h, --help           show this help message and exit\n  --dir DIR            Project directory (default: current; the Git root is\n                       used)\n  --plan PLAN          Only the items of this plan\n  --ref REF            Pull request or commit that delivered them\n  --deployed DEPLOYED  Evidence of the verified deploy (required with\n                       backlog.close_on: deploy)\n",
+  "stderr": "",
+  "files": {}
+}

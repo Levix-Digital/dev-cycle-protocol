@@ -70,8 +70,8 @@ fn backlog_profile(cwd: &str) -> Value {
             open.insert(kind, Value::int(backlog.open_items_of(kind).len() as i64));
         }
         d.insert("open", Value::Dict(open));
-        let blocking = backlog
-            .blocking_bugs(&bf.blocking_severities)?
+        let blocking = bf
+            .blocking_bugs(&backlog)?
             .into_iter()
             .map(|b| Value::Str(format!("{} ({}) {}", b.id, b.rank(), b.title)))
             .collect();

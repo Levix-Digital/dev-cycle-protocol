@@ -4,10 +4,10 @@ project: dev-cycle-protocol
 title: Gate 8 accepts a low bug the user moved to a later release
 kind: bug
 version: 2.10.1
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2027-01-01T01:16:26'
-updated_at: '2027-01-01T01:27:19'
+updated_at: '2027-01-01T02:20:44'
 session_id: null
 tags: []
 supersedes: null
@@ -29,7 +29,9 @@ milestones:
   done_at: '2027-01-01'
   by: LeviGuilherme
 - name: Documentation and engine version
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 status_log:
 - at: '2027-01-01T01:16:26'
   by: LeviGuilherme
@@ -52,6 +54,13 @@ status_log:
 - at: '2027-01-01T01:27:19'
   by: LeviGuilherme
   note: Milestone 'Gates and messages' completed
+- at: '2027-01-01T02:20:44'
+  by: LeviGuilherme
+  note: Milestone 'Documentation and engine version' completed
+- at: '2027-01-01T02:20:44'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Gate 8 accepts a low bug the user moved to a later release

@@ -1415,6 +1415,14 @@
     "masks": ["\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2})?"]
   },
   {
+    "name": "backlog-help-close-merged",
+    "python": "plan-memory/backlog.py",
+    "rust": ["plan-memory", "backlog"],
+    "args": ["close-merged", "--help"],
+    "git": false,
+    "env": {"COLUMNS": "80"}
+  },
+  {
     "name": "roadmap-assign-taken",
     "python": "plan-memory/roadmap.py",
     "rust": ["plan-memory", "roadmap"],

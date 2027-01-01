@@ -4,10 +4,10 @@ project: dev-cycle-protocol
 title: Backlog items close when the change is merged
 kind: bug
 version: 2.10.1
-status: draft
+status: completed
 author: LeviGuilherme
 created_at: '2027-01-01T01:16:27'
-updated_at: '2027-01-01T01:16:27'
+updated_at: '2027-01-01T02:20:54'
 session_id: null
 tags: []
 supersedes: null
@@ -17,15 +17,25 @@ backlog_items:
 - BUG-007
 milestones:
 - name: Regression tests that fail
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Items stay open when the plan completes
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: close-merged command and close_on setting
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Gates and diagnosis
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Documentation and engine version
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 status_log:
 - at: '2027-01-01T01:16:27'
   by: LeviGuilherme
@@ -35,6 +45,29 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan updated
+- at: '2027-01-01T02:20:46'
+  by: LeviGuilherme
+  status: active
+  note: Approved by the user
+- at: '2027-01-01T02:20:47'
+  by: LeviGuilherme
+  note: Milestone 'Regression tests that fail' completed
+- at: '2027-01-01T02:20:49'
+  by: LeviGuilherme
+  note: Milestone 'Items stay open when the plan completes' completed
+- at: '2027-01-01T02:20:51'
+  by: LeviGuilherme
+  note: Milestone 'close-merged command and close_on setting' completed
+- at: '2027-01-01T02:20:52'
+  by: LeviGuilherme
+  note: Milestone 'Gates and diagnosis' completed
+- at: '2027-01-01T02:20:54'
+  by: LeviGuilherme
+  note: Milestone 'Documentation and engine version' completed
+- at: '2027-01-01T02:20:54'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Backlog items close when the change is merged

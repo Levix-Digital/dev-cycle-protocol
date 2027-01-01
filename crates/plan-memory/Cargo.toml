@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 architecture-docs.workspace = true
+devops-release.workspace = true
 kernel.workspace = true
 quality-assurance.workspace = true
 vector-store.workspace = true

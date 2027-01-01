@@ -712,8 +712,12 @@ fn read_backlog(
     }
     let b = backlog.insert(bf.load()?);
     baseline.insert("epics", Value::int(b.open_items_of("epic").len() as i64));
-    let bugs = b
-        .blocking_bugs(&bf.blocking_severities)?
+    let merged: Vec<Value> = bf.to_close(b)?.iter().map(|i| Value::str(&i.id)).collect();
+    if !merged.is_empty() {
+        state.insert("merged", Value::List(merged));
+    }
+    let bugs = bf
+        .blocking_bugs(b)?
         .into_iter()
         .map(|i| Value::Str(format!("{} ({}) {}", i.id, i.rank(), i.title)))
         .collect();

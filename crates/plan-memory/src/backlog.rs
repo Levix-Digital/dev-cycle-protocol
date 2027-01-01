@@ -10,6 +10,7 @@ use kernel::py::unicode::{ignorecase_eq, upper};
 use kernel::py::{Crash, Dict, Value};
 
 use crate::roadmap::{RoadmapError, field_line, read_exact, section_heading};
+use crate::store::{PlanStore, parse_plan};
 
 /// `TYPES`: type, id prefix and section heading, in order.
 pub const TYPES: [(&str, &str, &str); 5] = [
@@ -609,6 +610,10 @@ pub struct BacklogFile {
     pub path: String,
     pub blocking_severities: Value,
     pub bug_deadline: Value,
+    /// Items close once deployed (`backlog.close_on: deploy`) instead of once merged.
+    pub close_on_deploy: bool,
+    /// The branch work is merged into; `None` when the branching model is not valid.
+    pub work_base: Option<String>,
 }
 
 impl BacklogFile {
@@ -631,6 +636,12 @@ impl BacklogFile {
             path,
             blocking_severities: or("blocking_severities", Value::List(Vec::new())),
             bug_deadline: or("bug_deadline", Value::str("next_release")),
+            close_on_deploy: section.get_or_none("close_on").as_str() == Some("deploy"),
+            work_base: devops_release::branching::BranchingModel::from_devops(
+                config.section("devops"),
+            )
+            .ok()
+            .map(|m| m.integration.py_str()),
             root,
         })
     }
@@ -670,6 +681,67 @@ impl BacklogFile {
         Ok(self.triage(backlog, &[])?.untriaged)
     }
 
+    /// The Git reference that says what is merged: the work base on the remote, or the local
+    /// branch when there is no remote one.
+    pub fn base_ref(&self) -> Option<String> {
+        let base = self.work_base.as_deref()?;
+        [format!("origin/{base}"), base.to_string()]
+            .into_iter()
+            .find(|r| git(&self.root, &["rev-parse", "--verify", "--quiet", r]).is_some())
+    }
+
+    /// The items in progress whose plan is completed on the work base: their change is merged
+    /// and they are not closed yet. Each one with its plan.
+    pub fn merged<'a>(&self, backlog: &'a Backlog) -> Result<Vec<(&'a Item, String)>, Crash> {
+        let waiting: Vec<(&Item, String)> = backlog
+            .open_items()
+            .into_iter()
+            .filter(|i| i.status() == "in_progress")
+            .filter_map(|i| i.plan().map(|p| (i, p)))
+            .collect();
+        if waiting.is_empty() {
+            return Ok(Vec::new());
+        }
+        let Some(base) = self.base_ref() else {
+            return Ok(Vec::new());
+        };
+        let store = PlanStore::new(Some(&self.root), None)?;
+        let mut out = Vec::new();
+        for (item, plan_id) in waiting {
+            let path = kernel::py::path::relpath(&store.path_for(&plan_id), &self.root)?
+                .replace('\\', "/");
+            let Some(text) = git(&self.root, &["show", &format!("{base}:{path}")]) else {
+                continue;
+            };
+            let text = kernel::py::universal_newlines(&text);
+            let Ok(plan) = parse_plan(&text, &path, &format!("{plan_id}.md")) else {
+                continue;
+            };
+            if plan.meta.get_or_none("status").as_str() == Some("completed") {
+                out.push((item, plan_id));
+            }
+        }
+        Ok(out)
+    }
+
+    /// The items merged and not closed yet, when merging is what closes them.
+    pub fn to_close<'a>(&self, backlog: &'a Backlog) -> Result<Vec<&'a Item>, Crash> {
+        if self.close_on_deploy {
+            return Ok(Vec::new());
+        }
+        Ok(self.merged(backlog)?.into_iter().map(|(i, _)| i).collect())
+    }
+
+    /// The open bugs that hold up new work: a blocking severity, and a fix not merged yet.
+    pub fn blocking_bugs<'a>(&self, backlog: &'a Backlog) -> Result<Vec<&'a Item>, Crash> {
+        let mut bugs = backlog.blocking_bugs(&self.blocking_severities)?;
+        if !bugs.is_empty() {
+            let merged = self.to_close(backlog)?;
+            bugs.retain(|b| !merged.iter().any(|m| m.id == b.id));
+        }
+        Ok(bugs)
+    }
+
     /// `triage(backlog, exclude)`.
     pub fn triage<'a>(
         &self,
@@ -682,14 +754,28 @@ impl BacklogFile {
         } else {
             None
         };
+        let mut exclude = exclude.to_vec();
+        exclude.extend(self.to_close(backlog)?.iter().map(|i| i.id.clone()));
         Ok(triage(
             backlog,
             roadmap.as_ref(),
             &self.blocking_severities,
             &self.bug_deadline,
-            exclude,
+            &exclude,
         )?)
     }
+}
+
+/// The output of a Git command in `root`; `None` when it fails.
+fn git(root: &str, args: &[&str]) -> Option<String> {
+    let out = std::process::Command::new("git")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .ok()?;
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 /// `bug_triage(backlog, roadmap, blocking, deadline)["untriaged"]`.
@@ -777,13 +863,14 @@ pub fn triage<'a>(
     })
 }
 
-/// Plan status -> status of its open backlog items. `completed` closes them; `superseded`
-/// leaves them.
-const PLAN_TO_ITEM_STATUS: [(&str, &str); 4] = [
+/// Plan status -> status of its open backlog items. `completed` leaves them in progress until
+/// the change is merged (`close-merged`); `superseded` leaves them as they are.
+const PLAN_TO_ITEM_STATUS: [(&str, &str); 5] = [
     ("draft", "planned"),
     ("planned", "planned"),
     ("active", "planned"),
     ("in_progress", "in_progress"),
+    ("completed", "in_progress"),
 ];
 const FIELD_ORDER: [&str; 9] = [
     "Severity",
@@ -1044,15 +1131,7 @@ pub fn sync_plan_items(
                 ));
                 continue;
             }
-            if status.as_str() == Some("completed") {
-                backlog.close(
-                    &id,
-                    "done",
-                    &format!("{}, plan {plan_id}", kernel::py::today()),
-                )?;
-                messages.push(format!("✅ Backlog: {id} closed as done (plan completed)."));
-                changed = true;
-            } else if let Some((_, target)) = PLAN_TO_ITEM_STATUS
+            if let Some((_, target)) = PLAN_TO_ITEM_STATUS
                 .iter()
                 .find(|(s, _)| status.is_hashable() && status.as_str() == Some(*s))
             {
@@ -1061,6 +1140,12 @@ pub fn sync_plan_items(
                     backlog.link(&id, plan_id, target)?;
                     messages.push(format!("🔗 Backlog: {id} is {target} (plan '{plan_id}')."));
                     changed = true;
+                }
+                if status.as_str() == Some("completed") {
+                    messages.push(format!(
+                        "⏳ Backlog: {id} stays in_progress until its change is {}; then run backlog.py close-merged.",
+                        if bf.close_on_deploy { "deployed" } else { "merged" }
+                    ));
                 }
             }
         }

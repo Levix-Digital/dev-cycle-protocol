@@ -26,6 +26,8 @@ pub const ARCHITECTURE_STYLES: [&str; 6] = [
 ];
 pub const BUG_SEVERITIES: [&str; 4] = ["critical", "high", "medium", "low"];
 pub const BUG_DEADLINES: [&str; 2] = ["next_release", "off"];
+/// When the backlog items of a completed plan close.
+pub const CLOSE_ON: [&str; 2] = ["merge", "deploy"];
 pub const OBSERVABILITY_PROFILES: [&str; 5] = ["cli", "service", "library", "desktop", "none"];
 pub const SPECKIT_SCRIPTS: [&str; 3] = ["sh", "ps", "py"];
 pub const REVIEW_PROVIDERS: [&str; 4] = ["auto", "github", "gitlab", "none"];
@@ -98,6 +100,7 @@ pub fn defaults() -> Dict {
                 Value::list_of_str(&["critical", "high", "medium"]),
             ),
             ("bug_deadline", s("next_release")),
+            ("close_on", s("merge")),
         ]),
     );
     d.insert("roadmap", section(&[("file", s("docs/ROADMAP.md"))]));
@@ -386,6 +389,12 @@ impl ProjectConfig {
             problems.push(format!(
                 "backlog.bug_deadline must be one of: {}",
                 one_of(&BUG_DEADLINES)
+            ));
+        }
+        if !backlog.get_or_none("close_on").is_one_of(&CLOSE_ON) {
+            problems.push(format!(
+                "backlog.close_on must be one of: {}",
+                one_of(&CLOSE_ON)
             ));
         }
         let speckit = self.section("speckit");

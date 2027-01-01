@@ -217,19 +217,14 @@ fn items_follow_the_plan_status_and_close_when_it_completes() {
         &["--id", "crash", "--milestone", "M2 Release"],
     ));
     let b = items(&p);
-    let closed: Vec<&str> = b.sections[b.sections.len() - 1]
-        .iter()
-        .map(|i| i.id.as_str())
-        .collect();
-    assert_eq!(closed, ["BUG-001", "BUG-002"]);
-    let item = b.find("BUG-001").unwrap();
-    assert_eq!(item.status(), "done");
-    assert!(item.get("Closed").contains("plan crash"));
+    for id in ["BUG-001", "BUG-002"] {
+        assert_eq!(b.find(id).unwrap().status(), "in_progress");
+    }
     assert!(b.validate().is_empty());
 }
 
 #[test]
-fn update_plan_status_completed_closes_items() {
+fn update_plan_status_completed_keeps_items_in_progress_until_the_merge() {
     let p = project();
     ok(backlog(&p, &["promote", "FEAT-001", "--id", "export"]));
     ok(cmd(
@@ -237,7 +232,128 @@ fn update_plan_status_completed_closes_items() {
         "update_plan_status",
         &["--id", "export", "--status", "completed"],
     ));
-    assert_eq!(items(&p).find("FEAT-001").unwrap().status(), "done");
+    assert_eq!(items(&p).find("FEAT-001").unwrap().status(), "in_progress");
+}
+
+/// A trunk project whose branch `fix/crash` completes the plan of BUG-001 (high).
+fn completed_on_a_branch(close_on: &str) -> Project {
+    let p = project();
+    p.git(&["checkout", "-q", "-B", "main"]);
+    p.write(
+        ".dev-cycle.json",
+        &format!(
+            r#"{{"devops": {{"branching": "trunk"}}, "backlog": {{"close_on": "{close_on}"}}}}"#
+        ),
+    );
+    p.git(&["add", "-A"]);
+    p.git(&["commit", "-qm", "base"]);
+    p.git(&["checkout", "-q", "-b", "fix/crash"]);
+    ok(backlog(&p, &["promote", "BUG-001", "--id", "crash"]));
+    ok(cmd(
+        &p,
+        "update_plan_status",
+        &["--id", "crash", "--status", "completed"],
+    ));
+    p.git(&["add", "-A"]);
+    p.git(&["commit", "-qm", "fix"]);
+    p
+}
+
+#[test]
+fn close_merged_closes_nothing_before_the_merge() {
+    let p = completed_on_a_branch("merge");
+    let res = ok(backlog(&p, &["close-merged"]));
+    has(&res.stdout, &["No item in progress", "main"]);
+    assert_eq!(items(&p).find("BUG-001").unwrap().status(), "in_progress");
+    let res = ok(backlog(&p, &["summary"]));
+    has(&res.stdout, &["Open bugs that come before new work"]);
+}
+
+#[test]
+fn close_merged_closes_after_a_merge_commit_and_after_a_squash_merge() {
+    for merge in [
+        &["merge", "-q", "--no-ff", "fix/crash"][..],
+        &["merge", "-q", "--squash", "fix/crash"],
+    ] {
+        let p = completed_on_a_branch("merge");
+        p.git(&["checkout", "-q", "main"]);
+        p.git(merge);
+        if merge.contains(&"--squash") {
+            p.git(&["commit", "-qm", "squashed"]);
+        }
+        let res = ok(backlog(&p, &["summary"]));
+        has(&res.stdout, &["Merged and not closed yet"]);
+        assert!(
+            !res.stdout.contains("come before new work"),
+            "{}",
+            res.stdout
+        );
+        ok(backlog(&p, &["close-merged", "--ref", "PR #7"]));
+        let b = items(&p);
+        let item = b.find("BUG-001").unwrap();
+        assert_eq!(item.status(), "done");
+        assert!(item.get("Closed").ends_with("plan crash, PR #7"));
+        assert!(b.validate().is_empty());
+    }
+}
+
+#[test]
+fn the_remote_work_base_says_what_is_merged() {
+    let p = completed_on_a_branch("merge");
+    // The remote is behind the local main: the change is not merged there yet.
+    p.git(&["update-ref", "refs/remotes/origin/main", "main"]);
+    p.git(&["branch", "-f", "main", "fix/crash"]);
+    ok(backlog(&p, &["close-merged"]));
+    assert_eq!(items(&p).find("BUG-001").unwrap().status(), "in_progress");
+    p.git(&["update-ref", "refs/remotes/origin/main", "fix/crash"]);
+    ok(backlog(&p, &["close-merged", "--plan", "other"]));
+    assert_eq!(items(&p).find("BUG-001").unwrap().status(), "in_progress");
+    ok(backlog(&p, &["close-merged", "--plan", "crash"]));
+    assert_eq!(items(&p).find("BUG-001").unwrap().status(), "done");
+}
+
+#[test]
+fn items_that_close_on_deploy_need_its_evidence() {
+    let p = completed_on_a_branch("deploy");
+    p.git(&["branch", "-f", "main", "fix/crash"]);
+    has(
+        &ok(backlog(&p, &["summary"])).stdout,
+        &["Open bugs that come before new work"],
+    );
+    fails(backlog(&p, &["close-merged"]), "--deployed");
+    assert_eq!(items(&p).find("BUG-001").unwrap().status(), "in_progress");
+    ok(backlog(
+        &p,
+        &["close-merged", "--deployed", "smoke test of v1.2.0"],
+    ));
+    let b = items(&p);
+    assert!(
+        b.find("BUG-001")
+            .unwrap()
+            .get("Closed")
+            .ends_with("deployed: smoke test of v1.2.0")
+    );
+}
+
+#[test]
+fn a_merged_bug_does_not_block_the_next_plan_at_gate_3() {
+    let p = completed_on_a_branch("merge");
+    ok(backlog(&p, &["promote", "FEAT-001", "--id", "export"]));
+    ok(cmd(
+        &p,
+        "update_plan_status",
+        &["--id", "export", "--status", "active"],
+    ));
+    let res = common::gate(&p, &["--gate", "3"]);
+    assert_eq!(res.code, 1, "{}", res.stdout);
+    has(&res.stdout, &["BUG-001 (high)"]);
+    p.git(&["branch", "-f", "main", "fix/crash"]);
+    let res = common::gate(&p, &["--gate", "3"]);
+    assert!(!res.stdout.contains("BUG-001 (high)"), "{}", res.stdout);
+    has(
+        &res.stdout,
+        &["Merged and not closed in the backlog: BUG-001"],
+    );
 }
 
 #[test]

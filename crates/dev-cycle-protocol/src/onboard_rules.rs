@@ -439,6 +439,13 @@ pub fn summary(state: &Value, opts: &[Opt], request: Option<&str>, new: bool) ->
     if prs > 0 {
         line += &format!(", {prs} pull request{} waiting", s_if(prs));
     }
+    let merged: Vec<String> = items(get(state, "merged")).iter().map(first_word).collect();
+    if !merged.is_empty() {
+        line += &format!(
+            ", merged and to close with backlog close-merged: {}",
+            merged.join(", ")
+        );
+    }
     let k = kinds(opts);
     let setup = k.contains(&"setup");
     if let Some(r) = request
