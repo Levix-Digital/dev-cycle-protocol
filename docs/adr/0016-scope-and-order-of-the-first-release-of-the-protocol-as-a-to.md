@@ -8,7 +8,7 @@ subsystems: [cycle, quality-release]
 supersedes: []
 superseded_by: []
 amends: [11, 12, 13, 15]
-amended_by: []
+amended_by: [18]
 ---
 
 # ADR-0016: Scope and order of the first release of the protocol as a tool

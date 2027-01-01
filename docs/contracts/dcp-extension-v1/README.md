@@ -1,6 +1,6 @@
 # Contract draft: dcp extension point (FEAT-018)
 
-Status: **draft**. Nothing here is implemented yet; FEAT-018 is planned for v2.11.0. This draft exists so a provider (Aurora Dev Suite's `dcp-integrations` first) can be built and tested against fixtures before the engine ships. Names, fields and commands may still change until FEAT-018 passes gate 3; any change is announced to the providers that follow this draft. After the release, the contract follows the versioning rules below.
+Status: **draft**. Nothing here is implemented yet; FEAT-018 is planned for v3.3.0, after the public launch (ADR-0018). This draft exists so a provider (Aurora Dev Suite's `dcp-integrations` first) can be built and tested against fixtures before the engine ships. Names, fields and commands may still change until FEAT-018 passes gate 3; any change is announced to the providers that follow this draft. After the release, the contract follows the versioning rules below.
 
 The behavior is the one described in `docs/BACKLOG.md` (FEAT-018). This file fixes the wire format: commands, arguments, JSON documents, exit codes and failure handling.
 

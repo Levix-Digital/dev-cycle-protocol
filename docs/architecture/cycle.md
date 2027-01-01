@@ -43,4 +43,5 @@ The diagnosis never writes. Competing work comes first, in this order: a plan in
 - [ADR-0015](../adr/0015-gate-evidence-from-outside-the-session-and-paths-for-small-u.md): gate evidence from outside the session and paths for small, urgent and out-of-order work
 - [ADR-0016](../adr/0016-scope-and-order-of-the-first-release-of-the-protocol-as-a-to.md): scope and order of v3.0.0; the short path first, the emergency path, the other platforms and the Hub parts later
 - [ADR-0017](../adr/0017-public-launch-without-gedo-free-for-development-and-paid-for.md): public launch with v3.1.0 without Gedo, entry at level 1 on pull requests only, free for development and paid for governance
+- [ADR-0018](../adr/0018-launch-with-no-dependency-on-other-products-and-a-declared-o.md): launch with no dependency on other Levix products, outside testers in two rounds, and a declared owner who signs the gates when working alone
 - [ADR-0011](../adr/0011-cycle-trail-in-the-repository-verified-by-one-ci-job.md): cycle trail in the repository verified by one CI job

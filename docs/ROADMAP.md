@@ -17,17 +17,17 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 
 ## v2.11.0: Foundations for the protocol as a tool
 - **Status**: planned
-- **Goal**: The engine binary is dcp and its printed texts name its commands, Spec Kit comes inside the dcp binary, offline, with no uv, Python, bash or PowerShell in the project, the developer always sees which phase, step and gate the protocol is on through standard status lines, Aurora Dev Suite reads each project's cycle state through dcp diagnose --json and its settings through dcp config, providers such as Aurora Dev Suite join the cycle through a generic extension point, and release candidates are published automatically after the merge gate
-- **Items**: ADJ-001, ADJ-003, ADJ-002, IMP-011, IMP-012, FEAT-028, FEAT-019, FEAT-017, FEAT-018, IMP-015
+- **Goal**: The engine binary is dcp and its printed texts name its commands, Spec Kit comes inside the dcp binary, offline, with no uv, Python, bash or PowerShell in the project, the developer always sees which phase, step and gate the protocol is on through standard status lines, and release candidates are published automatically after the merge gate
+- **Items**: ADJ-001, ADJ-003, ADJ-002, IMP-011, IMP-012, FEAT-028, IMP-015
 
 ## v3.0.0: Protocol as a tool
 - **Status**: planned
-- **Goal**: The protocol is a command-line tool used from inside the coding agent, with a required CI check: one CI job verifies the trail of every pull request, so a change that skipped the cycle cannot be merged by any developer with any agent, on GitHub and GitLab, and a small change takes a short path verified by the same job; the dcp engine keeps the state of the cycle and serves one phase at a time, in order, to a coding agent or to a person; dcp init sets up a project in one command, with the instruction and bridge files, the pinned dcp version and the review rule for the protocol's files; and the protocol's skills become one entry skill
-- **Items**: FEAT-040, FEAT-038, FEAT-046, IMP-018, FEAT-041, FEAT-044
+- **Goal**: The protocol is a command-line tool used from inside the coding agent, with a required CI check: one CI job verifies the trail of every pull request, so a change that skipped the cycle cannot be merged by any developer with any agent, on GitHub and GitLab, and a small change takes a short path verified by the same job; the dcp engine keeps the state of the cycle and serves one phase at a time, in order, to a coding agent or to a person; dcp init sets up a project in one command, with the instruction and bridge files, the pinned dcp version and the review rule for the protocol's files; the protocol's skills become one entry skill; an owner who works alone approves their own gates with a signature only they can make; and two or three developers outside Levix use it on a small project before v3.1.0 is closed
+- **Items**: FEAT-040, FEAT-038, FEAT-046, IMP-018, FEAT-041, FEAT-044, FEAT-056
 
 ## v3.1.0: Public launch: fresh-context review and level 1
 - **Status**: planned
-- **Goal**: The protocol is launched to the public, without waiting for Gedo: a team with an existing repository starts at level 1, on its pull requests only, with a review in a fresh context, a size limit and protected tests required at merge; every review runs in a fresh context at a level recorded in the trail, a scheduled test checks each verified coding agent against the protocol, work done out of order is regularized instead of thrown away, and urgent fixes take an emergency path that is regularized afterwards, without letting the architecture or the documentation drift
+- **Goal**: The protocol is launched to the public, without waiting for Gedo: a team with an existing repository starts at level 1, on its pull requests only, with a review in a fresh context, a size limit and protected tests required at merge; every review runs in a fresh context at a level recorded in the trail, a scheduled test checks each verified coding agent against the protocol, work done out of order is regularized instead of thrown away, and urgent fixes take an emergency path that is regularized afterwards, without letting the architecture or the documentation drift; its release candidate is used by three to five teams on their own repositories before the launch
 - **Items**: FEAT-042, FEAT-043, FEAT-045, FEAT-052, FEAT-054, IMP-020, ADJ-004, ADJ-005
 
 ## v3.2.0: Guardrails for agent-written code
@@ -37,8 +37,8 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 
 ## v3.3.0: Cycle feedback
 - **Status**: planned
-- **Goal**: Production problems come back as triaged bugs, the user's gates come with a review brief, the cycle measures itself automatically at the end of every phase and offers its metrics and a readiness score to Aurora Dev Suite, performance budgets are enforced, each risky change carries a threat model, the release candidate is attacked with its findings coming back as triaged bugs, CI failures and new issues come back every night as triaged bugs, and each role keeps the lessons of past cycles in a LanceDB store that can live locally, in remote storage or in the repository, and a change that touches another project's contracts holds the cycle until every involved project has approved it, and every network destination of dcp is declared and opened through the Levix network gateway
-- **Items**: FEAT-013, FEAT-014, FEAT-015, FEAT-022, IMP-010, FEAT-031, FEAT-016, FEAT-021, FEAT-020, FEAT-032, FEAT-033, IMP-016
+- **Goal**: Other products join the released protocol: Aurora Dev Suite reads each project's cycle state through dcp diagnose --json and its settings through dcp config, and providers join the cycle through a generic extension point; production problems come back as triaged bugs, the user's gates come with a review brief, the cycle measures itself automatically at the end of every phase and offers its metrics and a readiness score to Aurora Dev Suite, performance budgets are enforced, each risky change carries a threat model, the release candidate is attacked with its findings coming back as triaged bugs, CI failures and new issues come back every night as triaged bugs, and each role keeps the lessons of past cycles in a LanceDB store that can live locally, in remote storage or in the repository, and a change that touches another project's contracts holds the cycle until every involved project has approved it, and every network destination of dcp is declared and opened through the Levix network gateway
+- **Items**: FEAT-019, FEAT-017, FEAT-018, FEAT-013, FEAT-014, FEAT-015, FEAT-022, IMP-010, FEAT-031, FEAT-016, FEAT-021, FEAT-020, FEAT-032, FEAT-033, IMP-016
 
 ## v3.4.0: Platforms and infrastructure
 - **Status**: planned

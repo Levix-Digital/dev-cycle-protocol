@@ -42,6 +42,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0018](docs/adr/0018-launch-with-no-dependency-on-other-products-and-a-declared-o.md) | Launch with no dependency on other products and a declared owner for the gates | accepted | v3.0.0 | 2027-01-01 |
 | [ADR-0017](docs/adr/0017-public-launch-without-gedo-free-for-development-and-paid-for.md) | Public launch without Gedo, free for development and paid for governance | accepted | v3.1.0 | 2027-01-01 |
 | [ADR-0016](docs/adr/0016-scope-and-order-of-the-first-release-of-the-protocol-as-a-to.md) | Scope and order of the first release of the protocol as a tool | accepted | v3.0.0 | 2026-12-31 |
 | [ADR-0015](docs/adr/0015-gate-evidence-from-outside-the-session-and-paths-for-small-u.md) | Gate evidence from outside the session and paths for small, urgent and out-of-order work | accepted | v3.0.0 | 2026-12-14 |

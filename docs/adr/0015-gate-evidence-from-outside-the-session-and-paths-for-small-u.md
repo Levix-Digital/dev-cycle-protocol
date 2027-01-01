@@ -8,7 +8,7 @@ subsystems: [cycle, quality-release]
 supersedes: []
 superseded_by: []
 amends: [11]
-amended_by: [16]
+amended_by: [16, 18]
 ---
 
 # ADR-0015: Gate evidence from outside the session and paths for small, urgent and out-of-order work
