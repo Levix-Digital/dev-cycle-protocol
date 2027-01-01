@@ -47,6 +47,7 @@ Free for whoever develops, paid for the organization that governs (ADR-0017). Us
 - **Free, commercial use included**: the whole cycle, the review and the required CI check, with no limit of repositories, people or usage. A developer inside a company uses it with no purchase.
 - **Paid, for organizations**: what only makes sense above one repository or one team: the audit report (FEAT-055, the candidate for the first paid feature), policies common to every repository, signed approvals, contracts between repositories and support. A license per seat, as in the editions of Aurora Dev Suite, never per usage.
 - **Pilots**: from v3.0.0, one or two fixed-scope paid pilots with companies run next to the free launch and decide which paid feature is built first.
+- **Outside testers before the launch**: two or three developers use v3.0.0 on a small project, then three to five teams use the release candidate of v3.1.0 on their own repositories (ADR-0018).
 - **Nothing hosted by Levix**: every edition runs at the customer.
 
 The Dev Cycle Protocol and Gedo are two engines in separate repositories. Since 2026-11-14 (owner's decision) the protocol is proprietary: the source code is visible to customers only for audit, the repository is private, and binaries are published in the releases repository (ADJ-005). Versions published under MIT OR Apache-2.0 between 2026-11-07 and engine 0.46.1 stay under those licenses. The name's trademark is registered before the public launch (ADJ-004). Prices are a hypothesis until the first pilots.
@@ -78,6 +79,7 @@ The Dev Cycle Protocol and Gedo are two engines in separate repositories. Since 
 - No AI attribution in commits, pull requests, reviews or docs (principle 9).
 - No dependency on a single coding agent, and no model runtime of its own: the protocol never calls model APIs or stores model credentials.
 - No parallel agents without Gedo: without it, everything runs in sequence.
+- No dependency on another Levix product at the launch: Aurora Dev Suite, the Admin Hub, Gedo and AnyContext join the released protocol as improvements (ADR-0018).
 - No merge with the Gedo repository: integration only through Gedo's command line with `--json`.
 - Not the console or the governance hub: Aurora Dev Suite and the Levix Admin Hub are separate products. The protocol has no screen of its own.
 - Not a replacement for the coding agent's interface: `dcp` never starts the agent the developer talks to (ADR-0012).
@@ -88,6 +90,7 @@ The Dev Cycle Protocol and Gedo are two engines in separate repositories. Since 
 - **Agent and platform drift**: which instruction file each agent reads, how each one starts a sub-agent and the platform APIs change (GraphQL refused in some environments, for example). Mitigation: REST first, provider adapters behind one model, tests with recorded responses, and from v3.1.0 a scheduled conformance test against the newest version of each verified agent (ADR-0013).
 - **An agent that ignores the tool**: nothing stops it locally, and the developer finds out at the pull request. Mitigation: the instruction line and bridge files, the optional session-start hook, and regularization of the work instead of redoing it (ADR-0015).
 - **Process weight**: the full cycle may feel heavy for small changes. Mitigation: the short path, and onboarding in three levels (FEAT-054, FEAT-006).
+- **Self-approval by a single owner**: a weaker guarantee than a second person, and a coding agent may hold the owner's platform credential. Mitigation: a signature that asks the owner every time, and a trail that says self-approved (FEAT-056).
 - **Trust in a closed binary**: teams hesitate to run a closed binary from a small vendor in the pipeline that blocks their merges. Mitigation: the CI job is designed to need only read access and runs a pinned version with a verified checksum, and a source-available license is planned for the launch (ADJ-005).
 - **Free use may not turn into revenue**: Mitigation: paid pilots next to the free launch, before a paid edition is built.
 - **Engine distribution**: the launcher needs the engine binary of its version, downloaded from the release (network access to GitHub on first use) or built with `cargo`. Mitigation: a checksum-verified cache per version, `DEV_CYCLE_BIN` for a binary built elsewhere, and the Python environment friction it replaced is gone (IMP-005, ADR-0007).
