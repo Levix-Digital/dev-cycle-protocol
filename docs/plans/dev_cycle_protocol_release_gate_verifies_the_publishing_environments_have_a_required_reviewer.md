@@ -4,10 +4,10 @@ project: dev-cycle-protocol
 title: Release gate verifies the publishing environments have a required reviewer
 kind: feature
 version: 2.10.1
-status: draft
+status: completed
 author: LeviGuilherme
 created_at: '2026-11-13T21:18:21'
-updated_at: '2027-01-01T22:01:40'
+updated_at: '2027-01-01T22:24:01'
 session_id: null
 tags: []
 supersedes: null
@@ -17,13 +17,21 @@ backlog_items:
 - IMP-014
 milestones:
 - name: Check and command
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Gates rc and 8
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Rules and documentation
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Versions and pull request
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 status_log:
 - at: '2026-11-13T21:18:21'
   by: LeviGuilherme
@@ -33,6 +41,26 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan updated
+- at: '2027-01-01T22:03:54'
+  by: LeviGuilherme
+  status: active
+  note: Approved by the user
+- at: '2027-01-01T22:18:03'
+  by: LeviGuilherme
+  note: Milestone 'Check and command' completed
+- at: '2027-01-01T22:18:05'
+  by: LeviGuilherme
+  note: Milestone 'Gates rc and 8' completed
+- at: '2027-01-01T22:18:08'
+  by: LeviGuilherme
+  note: Milestone 'Rules and documentation' completed
+- at: '2027-01-01T22:24:01'
+  by: LeviGuilherme
+  note: Milestone 'Versions and pull request' completed
+- at: '2027-01-01T22:24:01'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Release gate verifies the publishing environments have a required reviewer

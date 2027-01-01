@@ -9,9 +9,9 @@ use std::process::{Command, Stdio};
 
 use kernel::py::json::{LoadError, RawDecoder, dumps_ascii};
 use kernel::py::num::{int_value, is_space, strip};
-use kernel::py::re::Regex;
 use kernel::py::subprocess::spawn_error;
 use kernel::py::{Crash, Dict, Value, iterate, lower, universal_newlines};
+pub use kernel::remote::{parse_remote, quote};
 
 use crate::pr_model::{
     Check, Comment, PullRequest, Review, Thread, attr_error, get, or, sort_keyed, text_or_empty,
@@ -175,22 +175,6 @@ fn run(cmd: &[Value], input: Option<&str>) -> Result<(i32, String, String), Cras
     Ok((code, text(&out.stdout), text(&out.stderr)))
 }
 
-/// `urllib.parse.quote(text, safe=safe)`.
-pub fn quote(text: &str, safe: &str) -> String {
-    let mut out = String::new();
-    for c in text.chars() {
-        if c.is_ascii_alphanumeric() || "_.-~".contains(c) || (c.is_ascii() && safe.contains(c)) {
-            out.push(c);
-        } else {
-            let mut buf = [0u8; 4];
-            for b in c.encode_utf8(&mut buf).bytes() {
-                out.push_str(&format!("%{b:02X}"));
-            }
-        }
-    }
-    out
-}
-
 /// `int(value)` in an f-string: the decimal text.
 fn int(v: &Value) -> Res<String> {
     Ok(int_value(v)?)
@@ -270,29 +254,6 @@ fn get_or_empty(v: &Value, key: &str) -> Result<Value, Crash> {
     } else {
         Ok(Value::Null)
     }
-}
-
-static REMOTE_SSH: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
-    Regex::fixed(r"^(?:ssh://)?git@([^:/]+)[:/](.+?)(?:\.git)?/?$", "")
-});
-static REMOTE_HTTP: std::sync::LazyLock<Regex> = std::sync::LazyLock::new(|| {
-    Regex::fixed(r"^https?://(?:[^@/]+@)?([^/]+)/(.+?)(?:\.git)?/?$", "")
-});
-
-/// `parse_remote(url)`: (host, path) of a Git remote URL (https or ssh).
-pub fn parse_remote(url: &str) -> Option<(String, String)> {
-    let chars: Vec<char> = strip(url).chars().collect();
-    let m = REMOTE_SSH
-        .match_start(&chars)
-        .or_else(|| REMOTE_HTTP.match_start(&chars))?;
-    let host = lower(&m.group(&chars, 1).unwrap_or_default());
-    let path = m.group(&chars, 2).unwrap_or_default();
-    let host = if host.matches(':').count() == 1 && !host.starts_with('[') {
-        host.split(':').next().unwrap_or_default().to_string()
-    } else {
-        host
-    };
-    Some((host, path))
 }
 
 /// `detect_provider(remote_url, configured, configured_host)`: (provider, host, path).

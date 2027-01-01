@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "stdout": "================================================================================\n✅ VERIFYING RELEASE CANDIDATE ACCEPTANCE: Approval (v1.0.0-rc.1)\n================================================================================\n✅ Manual test run v1.0.0-rc.1 passed. 🟢 Acceptance gate for v1.0.0-rc.1: all 1 test(s) Pass.\n⚠️ Release approval (devops-release) failed:\n   ❌ release: the required reviewer could not be verified (promote.yml): gh: Resource not accessible by integration (HTTP 403); look at Settings > Environments > release > Required reviewers\n   ℹ️ release.yml: started by a merge, a tag or another workflow; no approver is asked for\n   \n   ❌ release approval: 1 error(s).\n⚠️ Accepted by the user without a verified approver: Levi approves it in the release environment. Copy it into the notes of the candidate's manual test run.\n--------------------------------------------------------------------------------\n🟢 RC GATE STATUS: CANDIDATE ACCEPTED\n================================================================================\n\n",
+  "stderr": "",
+  "files": {
+    "project/.fake/gh.log": "{\"args\":[\"api\",\"repos/acme/widgets/environments/release\"]}\n"
+  }
+}

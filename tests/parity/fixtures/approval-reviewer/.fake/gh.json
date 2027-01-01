@@ -1,0 +1,6 @@
+[
+  {
+    "match": "repos/acme/widgets/environments/release",
+    "stdout": "{\"name\": \"release\", \"protection_rules\": [{\"type\": \"required_reviewers\", \"prevent_self_review\": false, \"reviewers\": [{\"type\": \"User\", \"reviewer\": {\"login\": \"ana\"}}, {\"type\": \"Team\", \"reviewer\": {\"slug\": \"core\", \"name\": \"Core\"}}]}]}"
+  }
+]

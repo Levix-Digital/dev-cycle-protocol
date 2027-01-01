@@ -122,7 +122,7 @@ When `devops.release_candidates` is `true` (default):
 ## 🔒 The Release Gate: the User's Decision
 
 - When the candidate passes acceptance, run gate 8 (`dev-cycle-protocol`) and hand the release to the user with the release notes highlights (user-visible changes, upgrade steps, known limitations).
-- **The agent never merges into the production branch, never runs the promote workflow, never pushes a final tag by hand and never publishes a final release.** The user's action is the approval:
+- **The agent never merges into the production branch, never starts a workflow that publishes a release or creates a release tag (promote, mirror, or a release or engine workflow run by hand), never approves a run that waits in an environment, never pushes a final tag by hand and never publishes a final release.** It gives the user the command or the link, also when the agent works with the user's own credentials. The user's action is the approval:
 
   | Model | The user's action | What follows |
   |---|---|---|
@@ -138,7 +138,10 @@ When `devops.release_candidates` is `true` (default):
 
 **GitHub Actions limitation**: a tag pushed with the default `GITHUB_TOKEN` does not start other workflows. The workflow that creates the final tag (tag-on-merge or promote) must either run the release in the same workflow (a reusable workflow call) or push the tag with a dedicated token (`secrets.RELEASE_TOKEN`). `check_ci_policy` flags the broken combination, and flags a tag-on-merge job under `trunk` or `release-branches`, where it would release every merge.
 
-**Promote environment**: create the `release` environment with the user as required reviewer (Settings > Environments), so even a started promotion waits for the user's approval.
+**Release environment**: create the `release` environment with the user as required reviewer (Settings > Environments > release > Required reviewers), so even a started promotion waits for the user's approval. GitHub creates an environment with no protection the first time a workflow names it, so naming it in the file is not enough: `check_release_environments` asks the platform, and gates `rc` and `8` fail without a reviewer.
+- Every workflow started by hand that publishes a release or creates a release tag is held this way: each job that publishes names the environment, or needs a job that does.
+- Workflows started by a merge, a tag or another workflow are not asked for one: the merge or the candidate is their gate.
+- Where the reviewer cannot be verified (no `gh`, a cloud session whose proxy refuses the environments API, a private repository on a GitHub plan without required reviewers), show the user the settings page and ask who approves the publication. Only with their answer, run the gate with `--accept-unverified-approval "<the user's reason>"` and copy the reason into the notes of the candidate's run. Never write that reason for the user.
 
 ## 🩹 Hotfixes and Rollback
 
@@ -173,6 +176,7 @@ For every change, the plan answers: what new failure modes exist, how an operato
 | `branching show [--json]` (engine: `bin/dev-cycle devops-release branching`) | The project's branching model: long-lived branches, where work branches start and pull requests go, where candidates are tagged, the release gate and the hotfix path. |
 | `branching rc-branch [--version V]` | The branch the next candidate is tagged on (`release/X.Y` from the version under `release-branches`). |
 | `check_ci_policy [--dir D]` (engine: `bin/dev-cycle devops-release check_ci_policy`) | Checks the workflows for the branching model: tests on pull requests into every branch that receives them; pre-releases for `-rc` tags; the release gate (tag-on-merge under `integration`, a promote workflow with an environment otherwise, and no tag-on-merge there) and the `GITHUB_TOKEN` trigger limitation; `contents: write` for releasing; version files exist. Exit code 1 on errors. |
+| `check_release_environments [--dir D]` | Asks GitHub, with `gh`, whether a required reviewer holds every environment of the publishing workflows, and finds publishing jobs of workflows started by hand with no environment. Exit code 1 when an approver is missing or cannot be verified. |
 | `release_status version` (engine: `bin/dev-cycle devops-release release_status`) | Reads the version from `devops.version_files` (`Cargo.toml`, `pyproject.toml`, any JSON file with a top-level `version` such as `package.json` or `.claude-plugin/plugin.json`, `version.txt`, ...) and fails when they disagree. |
 | `release_status next-rc` | Next `vX.Y.Z-rc.N` for the current version; fails when the final `vX.Y.Z` tag already exists (bump first). |
 | `release_status verify --tag T [--asset PATTERN ...]` | Checks with `gh` that the release exists in `devops.releases_repo`, is a pre-release exactly when the tag has `-rc`, has assets, and has every asset pattern given. |

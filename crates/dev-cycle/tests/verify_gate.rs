@@ -109,3 +109,53 @@ fn gate_8_names_the_release_gate_of_the_branching_model() {
         ],
     );
 }
+
+/// A promote workflow in a folder with no remote: who approves it cannot be verified.
+#[test]
+fn gates_rc_and_8_need_an_approver_for_the_publication() {
+    let p = Project::new();
+    make_project(&p, README, "x", None);
+    let workflow = |name: &str| {
+        std::fs::read_to_string(
+            common::skills_root()
+                .join("devops-release/templates")
+                .join(name),
+        )
+        .expect("template")
+    };
+    p.write(".github/workflows/promote.yml", &workflow("promote.yml"));
+    p.write(".github/workflows/release.yml", &workflow("release.yml"));
+    for gate_name in ["rc", "8"] {
+        let args = ["--gate", gate_name, "--run", "v1.0.0-rc.1"];
+        let res = gate(&p, &args);
+        assert_eq!(res.code, 1);
+        has(
+            &res.stdout,
+            &[
+                "❌ Release approval (devops-release) failed",
+                "could not be verified",
+                "--accept-unverified-approval",
+            ],
+        );
+        // An empty reason is no reason.
+        let empty = [&args[..], &["--accept-unverified-approval", " "]].concat();
+        let res = gate(&p, &empty);
+        assert_eq!(res.code, 1);
+        has(
+            &res.stdout,
+            &["❌ Release approval (devops-release) failed"],
+        );
+        let accepted = [&args[..], &["--accept-unverified-approval", "I approve it"]].concat();
+        let res = gate(&p, &accepted);
+        has(
+            &res.stdout,
+            &[
+                "⚠️ Release approval (devops-release) failed",
+                "⚠️ Accepted by the user without a verified approver: I approve it.",
+            ],
+        );
+        if gate_name == "rc" {
+            assert!(res.ok(), "{}", res.stdout);
+        }
+    }
+}

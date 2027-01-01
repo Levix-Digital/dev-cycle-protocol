@@ -16,11 +16,11 @@ Owns how code is structured and checked, how it is tested and how it is released
 
 - `software-design/`: universal principles, style guides and `check_design` on the engine (style, core path, forbidden core imports).
 - `quality-assurance/`: `manual_tests` on the engine validates `tests/MANUAL_TESTS.md`, starts release candidate runs and gates them.
-- `branching` on the engine: the `integration`, `trunk` and `release-branches` models; `check_ci_policy` on the engine: workflow policy; `release_status` on the engine: versions, next candidate tag and release verification; `templates/`: CI, tag-on-merge, promote and release workflows.
+- `branching` on the engine: the `integration`, `trunk` and `release-branches` models; `check_ci_policy` on the engine: workflow policy, from the files alone; `check_release_environments` on the engine (`crates/devops-release/src/release_environments.rs`): the required reviewer of the environments that hold publications, asked to GitHub through `gh`; `release_status` on the engine: versions, next candidate tag and release verification; `templates/`: CI, tag-on-merge, promote and release workflows.
 
 ## Behavior
 
-The branching model decides where work starts, where pull requests go, which branch a release candidate is tagged on and which action of the user releases. Gate `rc` needs every manual test of the run to pass; gate 8 runs the docs, design, README and CI checks before the release gate.
+The branching model decides where work starts, where pull requests go, which branch a release candidate is tagged on and which action of the user releases. Gate `rc` needs every manual test of the run to pass; gate 8 runs the docs, design, README and CI checks before the release gate. Both need a required reviewer on the environment of every workflow started by hand that publishes; what the platform does not confirm passes only with the user's reason.
 
 ## Interfaces
 

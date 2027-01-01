@@ -1,0 +1,8 @@
+[
+  {
+    "match": "repos/acme/widgets/environments/release",
+    "code": 1,
+    "stdout": "{\"message\":\"Not Found\"}",
+    "stderr": "gh: Not Found (HTTP 404)\n"
+  }
+]

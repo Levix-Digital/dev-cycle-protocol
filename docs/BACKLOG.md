@@ -6,14 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-007: Backlog items closed as done before the pull request merges
-- **Severity**: medium
-- **Epic**: EPIC-001
-- **Status**: in_progress
-- **Found**: 2026-11-14, levix-website delivery, cross-project message of 2026-11-14
-- **Plan**: dev_cycle_protocol_backlog_items_close_when_merged
-- **Description**: check_milestone marks a plan completed as soon as every milestone is checked (update_plan_status does the same when the plan is set to completed), and sync_plan_items then closes the plan's backlog items as done. Milestones are checked during implementation, before the pull request merges and before the release or deploy is verified, so docs/BACKLOG.md says an item is done while its change is still in review; projects restore the backlog by hand and close the item in a follow-up pull request. The item should close only when its change is merged (the merge gate) or, where the cycle verifies a deploy, when that verification passes; until then it stays in_progress with the plan. Seen by levix-website on 2026-11-14.
-
 ## Features
 
 ### FEAT-001: Pull request review and the CI check on Bitbucket, Azure DevOps and Gitea
@@ -444,7 +436,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-014: Release gate verifies the publishing environments have a required reviewer
 - **Priority**: high
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-11-13, Mirror releases run (PR #104)
 - **Plan**: dev_cycle_protocol_release_gate_verifies_the_publishing_environments_have_a_required_reviewer
 - **Description**: devops-release asks for the release environment with the user as required reviewer and says the agent never runs promote.yml, but nothing verifies it: check_ci_policy only sees 'environment:' in the workflow file, and on 2026-11-13 the release environment of this repository had no reviewer, so Mirror releases (and a promotion) ran with no approval, started by the agent. (1) A check through the GitHub API (repos/{repo}/environments/{name}) that every environment used by a workflow that publishes a release or creates a release tag has at least one required reviewer; missing or empty is an error at the rc gate and in check_ci_policy when a token is available, a warning otherwise. (2) The rule that the agent never runs promote.yml covers every workflow that publishes a release, including mirror-releases.yml: the agent hands the user the command.
@@ -819,3 +811,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: dev_cycle_protocol_gate_8_accepts_a_low_bug_moved_on
 - **Closed**: 2027-01-01, PR #129
 - **Description**: dev-cycle-protocol says a low bug of the release moved on is the user's decision, and gate 8 lists the open items of the release for the user to move or finish. But with backlog.bug_deadline next_release, gate 8 reports a low bug scheduled in a later release as not triaged ('scheduled for v2.10.1; the deadline is v2.10.0') and fails, and --accept-open-bugs does not cover it, so the only way through is to keep the bug in the release or to fix it. Seen on v2.10.0 with BUG-008. The deadline should accept a bug the user moved on with a recorded reason (or gate 8 should take --accept-open-bugs for it), and the skill and docs/configuration.md should say the same thing.
+
+### BUG-007: Backlog items closed as done before the pull request merges
+- **Severity**: medium
+- **Epic**: EPIC-001
+- **Status**: done
+- **Found**: 2026-11-14, levix-website delivery, cross-project message of 2026-11-14
+- **Plan**: dev_cycle_protocol_backlog_items_close_when_merged
+- **Closed**: 2027-01-01, plan dev_cycle_protocol_backlog_items_close_when_merged
+- **Description**: check_milestone marks a plan completed as soon as every milestone is checked (update_plan_status does the same when the plan is set to completed), and sync_plan_items then closes the plan's backlog items as done. Milestones are checked during implementation, before the pull request merges and before the release or deploy is verified, so docs/BACKLOG.md says an item is done while its change is still in review; projects restore the backlog by hand and close the item in a follow-up pull request. The item should close only when its change is merged (the merge gate) or, where the cycle verifies a deploy, when that verification passes; until then it stays in_progress with the plan. Seen by levix-website on 2026-11-14.
