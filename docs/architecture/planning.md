@@ -20,7 +20,7 @@ Owns what gets built and in which order: product inception (Phase 0), the backlo
 
 ## Behavior
 
-Files are the source of truth; the ChromaDB index under `~/.ai-code-agent-memory/` is disposable and rebuilt from them. Bugs first by severity: critical, high and medium bugs come before new work, low bugs go into the next release at the latest, and no bug stays untriaged.
+Files are the source of truth; the ChromaDB index under `~/.ai-code-agent-memory/` is disposable and rebuilt from them. Bugs first by severity: critical, high and medium bugs come before new work, low bugs go into the next release at the latest (or a later one, when the user moves them there with a reason recorded on the bug), and no bug stays untriaged.
 
 ## Interfaces
 

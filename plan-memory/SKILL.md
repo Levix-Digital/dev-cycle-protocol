@@ -179,6 +179,7 @@ The first level of planning: one Markdown file (`backlog.file` in `.dev-cycle.js
 - **Status**: open                # open | planned | in_progress (done | dropped | duplicate | superseded under Closed)
 - **Found**: 2026-10-16, v0.45.0, PR #333
 - **Plan**: -                     # plan id once promoted
+- **Deferred**: 2026-12-16, to v0.47.0: cosmetic   # only a bug that does not block, moved to a later release by the user
 - **Description**: `/preset frontier` sets `claude-3-7-sonnet`, which the provider may reject.
 ```
 
@@ -229,13 +230,13 @@ In PowerShell, run `& "<skills_root>/dev-cycle-protocol/bin/dev-cycle.ps1" plan-
 | Add a release | `roadmap add-release vX.Y.Z --name N --goal G [--target T] [--before V \| --after V]` |
 | Change a release | `roadmap set-release vX.Y.Z [--name] [--goal] [--target] [--status planned\|in_progress\|released]` |
 | Reorder | `roadmap move-release vX.Y.Z --before V \| --after V` |
-| Assign items | `roadmap assign <ID> [<ID> ...] --release vX.Y.Z [--move]` (an epic adds its open items not in another release) |
+| Assign items | `roadmap assign <ID> [<ID> ...] --release vX.Y.Z [--move] [--reason R]` (an epic adds its open items not in another release) |
 | Take items out | `roadmap unassign <ID> [...]` |
 | Show | `roadmap show [--json]`, `roadmap current [--json]` (open items of the first release not released, bugs first, and the unscheduled items) |
 | Validate | `roadmap validate` (format, version order, an item in one release only, ids in the backlog, no epics) |
 
 - Released releases are frozen: their items cannot be moved or removed. `set-release --status released` records the date and lists items still open.
-- Moving items between releases is the user's decision, like triage.
+- Moving items between releases is the user's decision, like triage. When the user moves a bug that does not block past the next release, pass the reason with `--reason`: it is recorded on the bug (`Deferred`), and gates 3 and 8 accept the bug in that release. Moving it again needs a new reason.
 
 ---
 
@@ -261,7 +262,7 @@ The whole development lifecycle follows 👉 **[`dev-cycle-protocol`](../dev-cyc
 - **Phase 0 (Product inception)**: the product backlog as epics and their items, and the roadmap from the MVP (`product-inception`).
 - **Phase 1 (Discovery)**: check `list_plans` (engine), `check_milestone --list` (engine) or `search_plans` (engine) for real progress and agreed guidelines, `backlog summary` for open bugs and captured ideas and `roadmap current` (engine) for the items of the current release; promote the items the user chooses.
 - **Phase 2 (Plan)**: save the full plan with `save_plan` (engine, with `--supersedes` when it replaces one, `--spec-dir` with Spec Kit) and run `detect_drift` (engine). The plan follows the orchestrator's template, with a section from each role.
-- **Phase 3 (Plan approval)**: `verify_gate --gate 3` (engine) checks there is an active plan, warns if its file is not committed, and blocks a non-bug plan while open blocking bugs (default `critical`, `high`, `medium`) or bugs not triaged are outside it (bugs first). A bug is triaged when it has a valid severity and, when its severity does not block, it is in the next release of the roadmap (`backlog.bug_deadline`). `backlog summary` lists the bugs not triaged; `backlog add` of a bug says where it goes.
+- **Phase 3 (Plan approval)**: `verify_gate --gate 3` (engine) checks there is an active plan, warns if its file is not committed, and blocks a non-bug plan while open blocking bugs (default `critical`, `high`, `medium`) or bugs not triaged are outside it (bugs first). A bug is triaged when it has a valid severity and, when its severity does not block, it is in the next release of the roadmap (`backlog.bug_deadline`) or the user moved it to a later one with a recorded reason (`roadmap assign --reason`). `backlog summary` lists the bugs not triaged; `backlog add` of a bug says where it goes.
 - **Phase 4 (Implementation)**: mark milestones with `check_milestone` (engine) as they are completed.
 - **Phase 10 (Release)**: close the remaining milestones or finish the plan with `update_plan_status` (engine), and mark the release released (`roadmap set-release vX.Y.Z --status released` on the engine).
 

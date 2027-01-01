@@ -260,3 +260,89 @@ fn gate_8_fails_while_a_bug_is_not_triaged() {
         &["Open bugs not triaged", "deadline is v0.2.0"],
     );
 }
+
+/// A low bug of v0.2.0, the release being shipped, moved to v1.0.0 with `args` added.
+fn moved_on(args: &[&str]) -> Project {
+    let p = Project::new();
+    make_project(&p, README, "x", None);
+    p.write("docs/BACKLOG.md", &backlog("low"));
+    write_roadmap(&p, "BUG-001", "-");
+    assign(&p, "v1.0.0", args);
+    p
+}
+
+fn assign(p: &Project, release: &str, args: &[&str]) -> String {
+    let mut all = vec!["assign", "BUG-001", "--release", release, "--move"];
+    all.extend(args);
+    let res = p.run("plan-memory", "roadmap", &all);
+    assert!(res.ok(), "{}{}", res.stdout, res.stderr);
+    res.stdout
+}
+
+const UNTRIAGED: &str = "Open bugs not triaged";
+
+#[test]
+fn low_bug_the_user_moved_on_with_a_reason_passes_gates_3_and_8() {
+    let p = moved_on(&["--reason", "Cosmetic: fixed after the launch"]);
+    let res = gate(&p, &["--gate", "8", "--run", "v0.2.0-rc.1"]);
+    assert!(!res.stdout.contains(UNTRIAGED), "{}", res.stdout);
+    has(
+        &res.stdout,
+        &["moved to v1.0.0: Cosmetic: fixed after the launch"],
+    );
+    write_plan(&p, "export", "feature", &[]);
+    let res = gate(&p, &["--gate", "3"]);
+    assert!(res.ok(), "{}", res.stdout);
+}
+
+#[test]
+fn low_bug_moved_on_without_a_reason_warns_and_fails_gate_8() {
+    let p = moved_on(&[]);
+    let res = gate(&p, &["--gate", "8", "--run", "v0.2.0-rc.1"]);
+    assert_eq!(res.code, 1);
+    has(
+        &res.stdout,
+        &[UNTRIAGED, "assign BUG-001 --release v1.0.0 --reason"],
+    );
+    has(
+        &assign(&p, "v1.0.0", &["--reason", "After the launch"]),
+        &["reason recorded"],
+    );
+    let res = gate(&p, &["--gate", "8", "--run", "v0.2.0-rc.1"]);
+    assert!(!res.stdout.contains(UNTRIAGED), "{}", res.stdout);
+}
+
+#[test]
+fn a_reason_covers_only_the_move_it_was_given_for() {
+    let p = moved_on(&["--reason", "After the launch"]);
+    assign(&p, "v0.2.0", &[]);
+    let out = assign(&p, "v1.0.0", &[]);
+    has(&out, &["Gates 3 and 8 will report BUG-001"]);
+    let res = gate(&p, &["--gate", "8", "--run", "v0.2.0-rc.1"]);
+    has(&res.stdout, &[UNTRIAGED]);
+}
+
+#[test]
+fn a_reason_does_not_move_on_a_bug_that_blocks_or_has_no_severity() {
+    for severity in ["high", ""] {
+        let p = project(severity);
+        write_roadmap(&p, "BUG-001", "-");
+        let before = std::fs::read_to_string(p.path("docs/ROADMAP.md")).expect("roadmap");
+        let res = p.run(
+            "plan-memory",
+            "roadmap",
+            &[
+                "assign",
+                "BUG-001",
+                "--release",
+                "v1.0.0",
+                "--move",
+                "--reason",
+                "Later",
+            ],
+        );
+        assert_eq!(res.code, 1, "{}", res.stdout);
+        let after = std::fs::read_to_string(p.path("docs/ROADMAP.md")).expect("roadmap");
+        assert_eq!(before, after);
+    }
+}

@@ -201,6 +201,15 @@ impl Item {
         self.get("Status")
     }
 
+    /// The release the user moved the bug to and why, from `<date>, to <version>: <reason>`.
+    pub fn deferred(&self) -> Option<(String, String)> {
+        let value = self.get("Deferred");
+        let (_, rest) = value.split_once(", to ")?;
+        let (version, reason) = rest.split_once(':')?;
+        let reason = reason.trim();
+        (!reason.is_empty()).then(|| (version.trim().to_string(), reason.to_string()))
+    }
+
     pub fn plan(&self) -> Option<String> {
         let value = self.get("Plan");
         (!value.is_empty() && value != NO_PLAN).then_some(value)
@@ -696,14 +705,16 @@ pub fn bug_triage<'a>(
 /// What `bug_triage` returns.
 pub struct Triage<'a> {
     pub untriaged: Vec<(&'a Item, String)>,
+    /// Bugs past the deadline that the user moved to a later release: the release and why.
+    pub deferred: Vec<(&'a Item, String, String)>,
     pub deadline_checked: bool,
     pub next_release: Option<String>,
 }
 
 /// `bug_triage(backlog, roadmap, blocking, deadline, exclude)`: an open bug is untriaged
 /// when its severity is missing or invalid, or, with a deadline, when its severity does not
-/// block new work and it is not in the next release of the roadmap. Ids in `exclude` are
-/// skipped.
+/// block new work and it is not in the next release of the roadmap, unless the user moved it
+/// to a later release with a recorded reason (`Deferred`). Ids in `exclude` are skipped.
 pub fn triage<'a>(
     backlog: &'a Backlog,
     roadmap: Option<&crate::roadmap::Roadmap>,
@@ -715,6 +726,7 @@ pub fn triage<'a>(
     let roadmap = roadmap.filter(|_| deadline.as_str() == Some("next_release"));
     let current = roadmap.and_then(|r| r.current());
     let mut out = Vec::new();
+    let mut deferred = Vec::new();
     for bug in backlog.open_items_of("bug") {
         if exclude.contains(&bug.id) {
             continue;
@@ -742,15 +754,24 @@ pub fn triage<'a>(
                 bug,
                 format!("not scheduled; it goes into {} at the latest", c.version),
             )),
-            (Some(c), Some(r)) if r.version != c.version => out.push((
-                bug,
-                format!("scheduled for {}; the deadline is {}", r.version, c.version),
-            )),
+            (Some(c), Some(r)) if r.version != c.version => match bug.deferred() {
+                Some((to, reason)) if to == r.version => {
+                    deferred.push((bug, r.version.clone(), reason));
+                }
+                _ => out.push((
+                    bug,
+                    format!(
+                        "scheduled for {0}; the deadline is {1} (when the user moved it on, record why: roadmap.py assign {2} --release {0} --reason \"<the user's reason>\")",
+                        r.version, c.version, bug.id
+                    ),
+                )),
+            },
             _ => {}
         }
     }
     Ok(Triage {
         untriaged: out,
+        deferred,
         deadline_checked: roadmap.is_some(),
         next_release: current.map(|c| c.version.clone()),
     })
@@ -764,13 +785,14 @@ const PLAN_TO_ITEM_STATUS: [(&str, &str); 4] = [
     ("active", "planned"),
     ("in_progress", "in_progress"),
 ];
-const FIELD_ORDER: [&str; 8] = [
+const FIELD_ORDER: [&str; 9] = [
     "Severity",
     "Priority",
     "Epic",
     "Status",
     "Found",
     "Plan",
+    "Deferred",
     "Closed",
     "Description",
 ];
@@ -810,6 +832,29 @@ impl Backlog {
             }
         }
         Err(BacklogError(format!("{item_id}: no such backlog item")))
+    }
+
+    /// Records why the user moved a bug to a later release than its deadline; `None` removes
+    /// the record. Returns whether the item changed.
+    pub fn defer(
+        &mut self,
+        item_id: &str,
+        deferral: Option<(&str, &str)>,
+    ) -> Result<bool, BacklogError> {
+        let (s, i) = self.locate(item_id)?;
+        let item = &mut self.sections[s][i];
+        match deferral {
+            Some((version, reason)) => {
+                let text = format!("{}, to {version}: {}", kernel::py::today(), strip(reason));
+                item.set("Deferred", &text);
+                Ok(true)
+            }
+            None => {
+                let before = item.fields.len();
+                item.fields.retain(|(n, _)| n != "Deferred");
+                Ok(item.fields.len() != before)
+            }
+        }
     }
 
     /// `update(item_id, plan=plan, status=status)`.

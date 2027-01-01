@@ -4,10 +4,10 @@ project: dev-cycle-protocol
 title: Gate 8 accepts a low bug the user moved to a later release
 kind: bug
 version: 2.10.1
-status: draft
+status: in_progress
 author: LeviGuilherme
 created_at: '2027-01-01T01:16:26'
-updated_at: '2027-01-01T01:16:27'
+updated_at: '2027-01-01T01:27:19'
 session_id: null
 tags: []
 supersedes: null
@@ -17,11 +17,17 @@ backlog_items:
 - BUG-009
 milestones:
 - name: Regression tests that fail
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Deferred record and triage
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Gates and messages
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Documentation and engine version
   done: false
 status_log:
@@ -33,6 +39,19 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan updated
+- at: '2027-01-01T01:27:14'
+  by: LeviGuilherme
+  status: active
+  note: Approved by the user
+- at: '2027-01-01T01:27:16'
+  by: LeviGuilherme
+  note: Milestone 'Regression tests that fail' completed
+- at: '2027-01-01T01:27:17'
+  by: LeviGuilherme
+  note: Milestone 'Deferred record and triage' completed
+- at: '2027-01-01T01:27:19'
+  by: LeviGuilherme
+  note: Milestone 'Gates and messages' completed
 ---
 
 # Gate 8 accepts a low bug the user moved to a later release
