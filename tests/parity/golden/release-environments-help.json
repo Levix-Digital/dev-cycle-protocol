@@ -1,0 +1,6 @@
+{
+  "exit": 0,
+  "stdout": "usage: check_release_environments [-h] [--dir DIR]\n\nCheck that a person approves every release published by hand: the environments\nof the publishing workflows have a required reviewer\n\noptions:\n  -h, --help  show this help message and exit\n  --dir DIR   Project directory (default: current directory)\n",
+  "stderr": "",
+  "files": {}
+}

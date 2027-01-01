@@ -1,0 +1,8 @@
+{
+  "exit": 1,
+  "stdout": "================================================================================\n✅ VERIFYING RELEASE CANDIDATE ACCEPTANCE: Approval (v1.0.0-rc.1)\n================================================================================\n✅ Manual test run v1.0.0-rc.1 passed. 🟢 Acceptance gate for v1.0.0-rc.1: all 1 test(s) Pass.\n❌ Release approval (devops-release) failed:\n   ❌ release: no required reviewer (promote.yml); set it in Settings > Environments > release > Required reviewers\n   ℹ️ release.yml: started by a merge, a tag or another workflow; no approver is asked for\n   \n   ❌ release approval: 1 error(s).\n   Only when the user confirms who approves the publication, or accepts the risk, run this gate again with --accept-unverified-approval \"<the user's reason>\".\n--------------------------------------------------------------------------------\n🚨 RC GATE STATUS: NOT ACCEPTED\n================================================================================\n\n",
+  "stderr": "",
+  "files": {
+    "project/.fake/gh.log": "{\"args\":[\"api\",\"repos/acme/widgets/environments/release\"]}\n"
+  }
+}

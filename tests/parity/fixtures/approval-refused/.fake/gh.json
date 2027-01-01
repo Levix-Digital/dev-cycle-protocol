@@ -1,0 +1,7 @@
+[
+  {
+    "match": "repos/acme/widgets/environments/release",
+    "code": 1,
+    "stderr": "gh: Resource not accessible by integration (HTTP 403)\n"
+  }
+]

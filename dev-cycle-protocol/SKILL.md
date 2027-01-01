@@ -192,6 +192,7 @@ End with (in the user's language): *"This is the complete plan. Would you like t
   ```powershell
   "<skills_root>/dev-cycle-protocol/bin/dev-cycle" dev-cycle-protocol verify_gate --gate rc --run vX.Y.Z-rc.N
   ```
+- Gates `rc` and `8` also fail when no required reviewer holds the publication (`devops-release`, "Release environment"). When it is missing, the user sets it in the repository's settings; when it cannot be verified from here, ask the user who approves and use `--accept-unverified-approval` only with their own reason.
 
 ### 10. 🚀 Release Gate (user) and Verified Release
 - Run the release readiness gate, then hand the release to the user with the release notes highlights (user-visible changes, upgrade steps, known limitations):
@@ -200,7 +201,7 @@ End with (in the user's language): *"This is the complete plan. Would you like t
   ```
   - `integration`: open the pull request from the integration branch into the production branch with the highlights; **the user merges**, and the merge creates the final tag and release (`devops-release` tag-on-merge).
   - `trunk`, `release-branches`: give the user the highlights and the command for the accepted candidate (`gh workflow run promote.yml -f candidate=vX.Y.Z-rc.N`, or Actions > Promote); **the user promotes**, and the promote workflow tags that candidate's commit and creates the release.
-- The agent never merges into the production branch, never runs the promote workflow, never pushes a final tag by hand and never publishes a final release.
+- The agent never merges into the production branch, never starts a workflow that publishes a release or creates a release tag (promote, mirror, or a release or engine workflow run by hand), never approves a run that waits in an environment, never pushes a final tag by hand and never publishes a final release. It gives the user the command or the link.
 - When the release workflow starts, follow it to the end and verify the published release (`"<skills_root>/dev-cycle-protocol/bin/dev-cycle" devops-release release_status verify --tag vX.Y.Z`). If the releases repository is unknown, ask the user.
 - Close the plan milestones and update the plan status (`plan-memory`), mark the release released in the roadmap (`roadmap set-release vX.Y.Z --status released`, engine), and record the session (`session-memory`).
 - Report: what was released, the verified release link, and anything left open.
@@ -263,13 +264,13 @@ The backlog (`backlog.file` in `.dev-cycle.json`, default `docs/BACKLOG.md`) is 
 |---|---|---|
 | `--gate 0` | Before asking for the product baseline approval (Phase 0) | Product documents (`check_product`), architecture style, technical docs, a valid backlog with epics, a valid roadmap with a first release, Spec Kit setup and constitution when enabled, secret hygiene; open questions are listed |
 | `--gate 3 [--accept-open-bugs R]` | Before asking for plan approval | Working tree state, active plan saved (and committed after approval), bugs first (no open blocking bug and no bug not triaged outside a non-bug plan, unless the user accepts with reason `R`), with Spec Kit the spec folder, branch, setup and constitution, secret hygiene |
-| `--gate rc --run R` | Before declaring a candidate accepted | Every manual test of run `R` is Pass (`quality-assurance manual_tests gate`) |
-| `--gate 8 [--run R]` | Before the release gate (the release pull request, or the promotion) | Documentation and manual test files exist; `check_docs`, `check_readme`, `manual_tests validate`, `check_design`, `check_ci_policy`, `backlog validate` and `roadmap validate` have no errors (no open bug may be untriaged; open blocking bugs are listed for the release notes, open items of the release are listed for the user); version files agree; the candidate run passed (required with `--run` when release candidates are on); secret hygiene; clean working tree |
+| `--gate rc --run R [--accept-unverified-approval A]` | Before declaring a candidate accepted | Every manual test of run `R` is Pass (`quality-assurance manual_tests gate`); a required reviewer holds every workflow started by hand that publishes (`devops-release check_release_environments`), unless the user goes on with reason `A` |
+| `--gate 8 [--run R] [--accept-unverified-approval A]` | Before the release gate (the release pull request, or the promotion) | Documentation and manual test files exist; `check_docs`, `check_readme`, `manual_tests validate`, `check_design`, `check_ci_policy`, `backlog validate` and `roadmap validate` have no errors (no open bug may be untriaged; open blocking bugs are listed for the release notes, open items of the release are listed for the user); version files agree; the candidate run passed (required with `--run` when release candidates are on); the same required reviewer check as gate `rc`; secret hygiene; clean working tree |
 
 Secret hygiene flags committed or staged credential files by file name only: exact names (`.env`, `.env.*`, `id_rsa`, `credentials.json`, `.netrc`...), key and certificate stores (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.ppk`, `*.env`) and secret-named data files (`*secret*` or `*private_key*` as `.json`, `.yaml`, `.yml`, `.toml`, `.ini`, `.properties`). Source code and docs about secrets are never flagged, nor are templates (`.example`, `.sample`, `.template`, `.dist`).
 
 ```powershell
-"<skills_root>/dev-cycle-protocol/bin/dev-cycle" dev-cycle-protocol verify_gate --gate 0|3|rc|8 [--run <rc tag>] [--accept-open-bugs "<reason>"] [--dir <project>]
+"<skills_root>/dev-cycle-protocol/bin/dev-cycle" dev-cycle-protocol verify_gate --gate 0|3|rc|8 [--run <rc tag>] [--accept-open-bugs "<reason>"] [--accept-unverified-approval "<reason>"] [--dir <project>]
 "<skills_root>/dev-cycle-protocol/bin/dev-cycle" dev-cycle-protocol inspect_project [--json]
 "<skills_root>/dev-cycle-protocol/bin/dev-cycle" dev-cycle-protocol project_config [--json] [--validate] [--migrate [--write]]
 "<skills_root>/dev-cycle-protocol/bin/dev-cycle" dev-cycle-protocol pr_sync status|open|gate-merge|reply|resolve|comment|review|request-review [...]

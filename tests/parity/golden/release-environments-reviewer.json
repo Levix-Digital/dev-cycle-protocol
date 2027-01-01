@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "stdout": "✅ release: held for the approval of ana, core (promote.yml)\nℹ️ release.yml: started by a merge, a tag or another workflow; no approver is asked for\n\n✅ release approval: a required reviewer holds release.\n",
+  "stderr": "",
+  "files": {
+    "project/.fake/gh.log": "{\"args\":[\"api\",\"repos/acme/widgets/environments/release\"]}\n"
+  }
+}

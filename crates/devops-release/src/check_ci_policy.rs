@@ -107,12 +107,61 @@ fn no_attribute(value: &Value, name: &str) -> Crash {
     ))
 }
 
+/// A job, as `release_environments` reads it.
+pub(crate) struct Job {
+    pub id: String,
+    /// The name in `environment:` (a string, or its `name:`).
+    pub environment: Option<String>,
+    pub needs: Vec<String>,
+    /// `if:`, empty when absent.
+    pub condition: String,
+    /// The file name of a workflow of this repository the job calls.
+    pub calls: Option<String>,
+    /// What the steps run.
+    pub commands: String,
+}
+
+impl Job {
+    fn new(id: &Value, job: &Dict) -> Self {
+        let text = |v: &Value| (!v.is_none()).then(|| v.py_str());
+        let environment = match job.get_or_none("environment") {
+            Value::Dict(e) => text(e.get_or_none("name")),
+            other => text(other),
+        };
+        let needs = match job.get_or_none("needs") {
+            Value::List(items) => items.iter().map(Value::py_str).collect(),
+            other => text(other).into_iter().collect(),
+        };
+        Job {
+            id: id.py_str(),
+            environment: environment.filter(|e| !e.is_empty()),
+            needs,
+            condition: text(job.get_or_none("if")).unwrap_or_default(),
+            calls: job
+                .get_or_none("uses")
+                .as_str()
+                .and_then(|u| u.strip_prefix("./.github/workflows/"))
+                .map(str::to_string),
+            commands: String::new(),
+        }
+    }
+
+    pub fn creates_tag(&self) -> bool {
+        TAG_PUSH_RE.is_match(&self.commands)
+    }
+
+    pub fn publishes(&self) -> bool {
+        self.creates_tag() || RELEASE_ACTION_RE.is_match(&self.commands)
+    }
+}
+
 pub struct Workflow {
     pub name: String,
     pub text: String,
     /// What the steps run, without the comments (a template names linters in its comments).
     pub commands: String,
     pub triggers: Value,
+    pub(crate) jobs: Vec<Job>,
 }
 
 /// A workflow file that is not valid YAML: `str(yaml.YAMLError)`.
@@ -140,18 +189,28 @@ impl Workflow {
             _ => Value::Null,
         };
         let mut steps: Vec<Dict> = Vec::new();
+        let mut parsed: Vec<Job> = Vec::new();
         if jobs.truthy() {
             let Value::Dict(jobs) = &jobs else {
                 return Err(no_attribute(&jobs, "values"));
             };
-            for (_, job) in jobs.iter() {
+            for (id, job) in jobs.iter() {
                 let Value::Dict(job) = job else { continue };
+                parsed.push(Job::new(id, job));
                 let job_steps = job.get_or_none("steps");
                 if !job_steps.truthy() {
                     continue;
                 }
                 for step in iterate(job_steps)? {
                     if let Value::Dict(step) = step {
+                        if let Some(job) = parsed.last_mut() {
+                            for k in ["run", "uses"] {
+                                if step.get_or_none(k).truthy() {
+                                    job.commands += &step.get_or_none(k).py_str();
+                                    job.commands.push('\n');
+                                }
+                            }
+                        }
                         steps.push(step);
                     }
                 }
@@ -211,7 +270,13 @@ impl Workflow {
             text,
             commands: commands.join("\n"),
             triggers,
+            jobs: parsed,
         }))
+    }
+
+    /// `event` starts the workflow.
+    pub(crate) fn starts_on(&self, event: &str) -> Result<bool, Crash> {
+        contains(&self.triggers, event)
     }
 
     /// `None` when the event is absent; `[]` when present without a filter (all); else the
@@ -282,7 +347,7 @@ impl Workflow {
 }
 
 /// The workflow files, sorted: each one loaded, or its YAML error.
-fn load_workflows(root: &str) -> Result<Vec<Result<Workflow, BadYaml>>, Crash> {
+pub(crate) fn load_workflows(root: &str) -> Result<Vec<Result<Workflow, BadYaml>>, Crash> {
     let dir = join(&join(root, ".github"), "workflows");
     let mut paths = glob_in(&dir, "*.yml");
     paths.extend(glob_in(&dir, "*.yaml"));

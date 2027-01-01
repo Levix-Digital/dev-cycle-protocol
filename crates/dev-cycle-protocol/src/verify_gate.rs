@@ -54,13 +54,14 @@ const SAFE_MARKERS: [&str; 4] = [".example", ".sample", ".template", ".dist"];
 
 /// The checkers the gates run, as `dev-cycle <skill> <script>` (named by the scripts they were
 /// translated from, IMP-005).
-const ENGINE_CHECKERS: [(&str, &str); 13] = [
+const ENGINE_CHECKERS: [(&str, &str); 14] = [
     ("architecture-docs", "check_docs.py"),
     ("product-inception", "check_product.py"),
     ("software-design", "check_design.py"),
     ("user-docs", "check_readme.py"),
     ("quality-assurance", "manual_tests.py"),
     ("devops-release", "check_ci_policy.py"),
+    ("devops-release", "check_release_environments.py"),
     ("devops-release", "release_status.py"),
     ("devops-release", "branching.py"),
     ("plan-memory", "backlog.py"),
@@ -667,6 +668,40 @@ fn check_commit_attribution(cwd: &str, cfg: &ProjectConfig) -> Result<bool, Cras
     Ok(true)
 }
 
+/// A person approves every publication: the environments of the workflows started by hand have a
+/// required reviewer on the platform (gates rc and 8). What is missing or cannot be verified
+/// passes only with the user's own reason.
+fn check_release_approval(cwd: &str, accept_unverified: Option<&str>) -> Result<bool, Crash> {
+    if !isdir(&join(&join(cwd, ".github"), "workflows")) {
+        return Ok(true);
+    }
+    let (code, out) = run_checker(
+        "devops-release",
+        "check_release_environments.py",
+        &["--dir", cwd],
+    )?;
+    let reason = accept_unverified.map(strip).filter(|r| !r.is_empty());
+    let passed = report_checker(
+        "Release approval (devops-release)",
+        code,
+        &out,
+        reason.is_none(),
+        20,
+    );
+    if code.is_none_or(|c| c == 0) {
+        return Ok(passed);
+    }
+    match reason {
+        Some(reason) => line(&format!(
+            "⚠️ Accepted by the user without a verified approver: {reason}. Copy it into the notes of the candidate's manual test run."
+        )),
+        None => line(
+            "   Only when the user confirms who approves the publication, or accepts the risk, run this gate again with --accept-unverified-approval \"<the user's reason>\".",
+        ),
+    }
+    Ok(passed)
+}
+
 fn report_secrets(cwd: &str, ok: &str) -> bool {
     let secrets = check_secret_hygiene(cwd);
     if secrets.is_empty() {
@@ -953,7 +988,12 @@ fn verify_gate_3(
 }
 
 /// Release candidate acceptance gate: every manual test of the run is Pass.
-fn verify_gate_rc(cwd: &str, project_name: &str, run: Option<&str>) -> Result<bool, Crash> {
+fn verify_gate_rc(
+    cwd: &str,
+    project_name: &str,
+    run: Option<&str>,
+    accept_unverified: Option<&str>,
+) -> Result<bool, Crash> {
     let run = run.filter(|r| !r.is_empty());
     line(&rule('='));
     line(&format!(
@@ -973,11 +1013,12 @@ fn verify_gate_rc(cwd: &str, project_name: &str, run: Option<&str>) -> Result<bo
         "manual_tests.py",
         &["gate", "--run", run, "--dir", cwd],
     )?;
-    let passed =
+    let mut passed =
         code.is_some() && report_checker(&format!("Manual test run {run}"), code, &out, true, 20);
     if code.is_none() {
         line(&format!("❌ {out}"));
     }
+    passed &= check_release_approval(cwd, accept_unverified)?;
     line(&rule('-'));
     line(if passed {
         "🟢 RC GATE STATUS: CANDIDATE ACCEPTED"
@@ -989,7 +1030,12 @@ fn verify_gate_rc(cwd: &str, project_name: &str, run: Option<&str>) -> Result<bo
 }
 
 /// Release readiness gate, before the release gate of the branching model.
-fn verify_gate_8(cwd: &str, project_name: &str, run: Option<&str>) -> Result<bool, Crash> {
+fn verify_gate_8(
+    cwd: &str,
+    project_name: &str,
+    run: Option<&str>,
+    accept_unverified: Option<&str>,
+) -> Result<bool, Crash> {
     let run = run.filter(|r| !r.is_empty());
     line(&rule('='));
     line(&format!(
@@ -1078,6 +1124,7 @@ fn verify_gate_8(cwd: &str, project_name: &str, run: Option<&str>) -> Result<boo
     } else {
         line("⚠️ No .github/workflows: CI policy check skipped.");
     }
+    passed &= check_release_approval(cwd, accept_unverified)?;
 
     // 7. Version files agree (devops-release)
     if devops.get_or_none("version_files").truthy() {
@@ -1294,6 +1341,11 @@ fn run(argv: &[String]) -> Result<u8, Crash> {
         "--accept-open-bugs",
         "Gate 3: the user explicitly accepts approving a non-bug plan with open blocking bugs",
     )
+    .metavar("REASON")
+    .option(
+        "--accept-unverified-approval",
+        "Gates rc and 8: the user's reason to go on when no required reviewer could be verified on a publishing environment",
+    )
     .metavar("REASON");
     let args = match parser.parse(argv) {
         Ok(a) => a,
@@ -1307,11 +1359,12 @@ fn run(argv: &[String]) -> Result<u8, Crash> {
     };
     let gate = args.value("gate").unwrap_or("").replace("gate", "");
     let run = args.value("run");
+    let accept_unverified = args.value("accept_unverified_approval");
     let success = match gate.as_str() {
         "0" => verify_gate_0(&cwd, &project_name)?,
         "3" => verify_gate_3(&cwd, &project_name, args.value("accept_open_bugs"))?,
-        "rc" => verify_gate_rc(&cwd, &project_name, run)?,
-        _ => verify_gate_8(&cwd, &project_name, run)?,
+        "rc" => verify_gate_rc(&cwd, &project_name, run, accept_unverified)?,
+        _ => verify_gate_8(&cwd, &project_name, run, accept_unverified)?,
     };
     Ok(if success { 0 } else { 1 })
 }

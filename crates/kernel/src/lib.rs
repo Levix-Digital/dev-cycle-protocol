@@ -6,5 +6,6 @@ pub mod no_ai;
 pub mod out;
 pub mod project_config;
 pub mod py;
+pub mod remote;
 pub mod sha256;
 pub mod skills;

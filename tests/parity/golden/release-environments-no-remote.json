@@ -1,0 +1,6 @@
+{
+  "exit": 1,
+  "stdout": "❌ release: the required reviewer could not be verified (promote.yml): no 'origin' remote on GitHub; look at Settings > Environments > release > Required reviewers\nℹ️ release.yml: started by a merge, a tag or another workflow; no approver is asked for\n\n❌ release approval: 1 error(s).\n",
+  "stderr": "",
+  "files": {}
+}

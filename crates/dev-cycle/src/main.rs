@@ -102,6 +102,11 @@ const COMMANDS: &[(&str, &str, Command)] = &[
     ),
     (
         "devops-release",
+        "check_release_environments",
+        devops_release::release_environments::main,
+    ),
+    (
+        "devops-release",
         "release_status",
         devops_release::release_status::main,
     ),

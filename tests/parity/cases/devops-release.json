@@ -361,5 +361,12 @@
     "rust": ["devops-release", "branching"],
     "args": ["show", "--dir", "sub"],
     "fixture": "ci-trunk"
-  }
+  },
+  {"name": "release-environments-help", "python": "devops-release/check_release_environments.py", "rust": ["devops-release", "check_release_environments"], "args": ["--help"], "env": {"COLUMNS": "80"}},
+  {"name": "release-environments-reviewer", "python": "devops-release/check_release_environments.py", "rust": ["devops-release", "check_release_environments"], "args": [], "fixture": "approval-reviewer", "git": true, "remote": "https://github.com/acme/widgets.git", "fakes": ["gh"]},
+  {"name": "release-environments-none", "python": "devops-release/check_release_environments.py", "rust": ["devops-release", "check_release_environments"], "args": [], "fixture": "approval-none", "git": true, "remote": "https://github.com/acme/widgets.git", "fakes": ["gh"]},
+  {"name": "release-environments-missing", "python": "devops-release/check_release_environments.py", "rust": ["devops-release", "check_release_environments"], "args": [], "fixture": "approval-missing", "git": true, "remote": "https://github.com/acme/widgets.git", "fakes": ["gh"]},
+  {"name": "release-environments-refused", "python": "devops-release/check_release_environments.py", "rust": ["devops-release", "check_release_environments"], "args": [], "fixture": "approval-refused", "git": true, "remote": "https://github.com/acme/widgets.git", "fakes": ["gh"]},
+  {"name": "release-environments-no-remote", "python": "devops-release/check_release_environments.py", "rust": ["devops-release", "check_release_environments"], "args": [], "fixture": "approval-reviewer", "git": true},
+  {"name": "release-environments-gitlab", "python": "devops-release/check_release_environments.py", "rust": ["devops-release", "check_release_environments"], "args": [], "fixture": "approval-none", "git": true, "remote": "https://gitlab.com/acme/widgets.git"}
 ]

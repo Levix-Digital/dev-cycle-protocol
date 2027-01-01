@@ -4,6 +4,7 @@
 # candidate's own commit vX.Y.Z, so what was accepted is what is released, and calls the release
 # workflow in the same run (a tag pushed with GITHUB_TOKEN would not trigger it).
 # Hold it for the user's approval: Settings > Environments > release > Required reviewers.
+# Gates rc and 8 check it (`check_release_environments`).
 # Without release candidates (devops.release_candidates false), leave `candidate` empty and run it
 # on the branch to release: the commit at its head is tagged with the version of its version file.
 name: Promote

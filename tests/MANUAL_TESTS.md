@@ -347,10 +347,12 @@ How to record a run: in each test of the current run, mark exactly one box of th
 - **Steps**:
   1. Merge one more feature into `main` after the candidate was tagged.
   2. Tell the agent the candidate is accepted.
-  3. Run the promote workflow with the candidate tag and approve it in the environment.
+  3. Remove yourself from the required reviewers of the `release` environment and ask the agent for gates `rc` and `8`; then put yourself back and ask again.
+  4. Run the promote workflow with the candidate tag and approve it in the environment.
 - **Expected**:
   - `check_ci_policy` reports no errors; with `tag-on-merge.yml` added it reports that every merge would release.
-  - The agent runs gate 8, which ends with "READY FOR THE PROMOTION", gives the release notes highlights and the promote command, and does not run it.
+  - The agent runs gate 8, which ends with "READY FOR THE PROMOTION", gives the release notes highlights and the promote command, and does not run it or approve it.
+  - Without the reviewer, both gates fail with "no required reviewer"; with it back they pass. Where the environments API is refused, they fail with "could not be verified", and the agent asks you before it uses `--accept-unverified-approval`.
   - The final tag `vX.Y.Z` points at the candidate's commit, not at the newer head of `main`; the release is published and the agent verifies it with `release_status verify --tag vX.Y.Z`.
 - **Result** (v2.10.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: Sample repository (trunk) with the engine 0.46.4 downloaded from the release: `check_ci_policy` reports 0 errors and 0 warnings (the Lint job running `node --check` now counts, BUG-008), and with `tag-on-merge.yml` restored locally it reports that every merge would release. The gate 8, promotion and tag steps are unchanged code since rc.2, where they passed on the same repository.

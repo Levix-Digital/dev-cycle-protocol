@@ -2099,5 +2099,8 @@
     "env": {"COLUMNS": "400"},
     "masks": ["uv {2,}: [^\\n]*", "\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d"],
     "seps": ["[\\\\/]\\.dev-cycle\\.json", "\\.specify(?:\\\\\\\\|[\\\\/])memory(?:\\\\\\\\|[\\\\/])constitution[.a-z-]*md", "docs[\\\\/]plans", "docs\\\\(?:adr|architecture)", "tests[\\\\/]MANUAL_TESTS\\.md", "docs[\\\\/]ARCHITECTURE\\.md"]
-  }
+  },
+  {"name": "verify-gate-rc-approval-reviewer", "python": "dev-cycle-protocol/verify_gate.py", "rust": ["dev-cycle-protocol", "verify_gate"], "env": {"COLUMNS": "400"}, "args": ["--gate", "rc", "--run", "v1.0.0-rc.1"], "fixture": "approval-reviewer", "git": true, "remote": "https://github.com/acme/widgets.git", "fakes": ["gh"]},
+  {"name": "verify-gate-rc-approval-none", "python": "dev-cycle-protocol/verify_gate.py", "rust": ["dev-cycle-protocol", "verify_gate"], "env": {"COLUMNS": "400"}, "args": ["--gate", "rc", "--run", "v1.0.0-rc.1"], "fixture": "approval-none", "git": true, "remote": "https://github.com/acme/widgets.git", "fakes": ["gh"]},
+  {"name": "verify-gate-rc-approval-accepted", "python": "dev-cycle-protocol/verify_gate.py", "rust": ["dev-cycle-protocol", "verify_gate"], "env": {"COLUMNS": "400"}, "args": ["--gate", "rc", "--run", "v1.0.0-rc.1", "--accept-unverified-approval", "Levi approves it in the release environment"], "fixture": "approval-refused", "git": true, "remote": "https://github.com/acme/widgets.git", "fakes": ["gh"]}
 ]

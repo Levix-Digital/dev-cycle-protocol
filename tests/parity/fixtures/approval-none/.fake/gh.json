@@ -1,0 +1,6 @@
+[
+  {
+    "match": "repos/acme/widgets/environments/release",
+    "stdout": "{\"name\": \"release\", \"protection_rules\": [{\"type\": \"wait_timer\", \"wait_timer\": 5}]}"
+  }
+]

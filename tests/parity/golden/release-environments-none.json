@@ -1,0 +1,8 @@
+{
+  "exit": 1,
+  "stdout": "❌ release: no required reviewer (promote.yml); set it in Settings > Environments > release > Required reviewers\nℹ️ release.yml: started by a merge, a tag or another workflow; no approver is asked for\n\n❌ release approval: 1 error(s).\n",
+  "stderr": "",
+  "files": {
+    "project/.fake/gh.log": "{\"args\":[\"api\",\"repos/acme/widgets/environments/release\"]}\n"
+  }
+}

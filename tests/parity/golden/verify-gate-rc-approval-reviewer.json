@@ -1,0 +1,8 @@
+{
+  "exit": 0,
+  "stdout": "================================================================================\n✅ VERIFYING RELEASE CANDIDATE ACCEPTANCE: Approval (v1.0.0-rc.1)\n================================================================================\n✅ Manual test run v1.0.0-rc.1 passed. 🟢 Acceptance gate for v1.0.0-rc.1: all 1 test(s) Pass.\n✅ Release approval (devops-release) passed. ✅ release approval: a required reviewer holds release.\n--------------------------------------------------------------------------------\n🟢 RC GATE STATUS: CANDIDATE ACCEPTED\n================================================================================\n\n",
+  "stderr": "",
+  "files": {
+    "project/.fake/gh.log": "{\"args\":[\"api\",\"repos/acme/widgets/environments/release\"]}\n"
+  }
+}
