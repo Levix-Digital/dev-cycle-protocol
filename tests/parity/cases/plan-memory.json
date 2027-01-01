@@ -1398,6 +1398,23 @@
     "git": true
   },
   {
+    "name": "roadmap-assign-bug-later",
+    "python": "plan-memory/roadmap.py",
+    "rust": ["plan-memory", "roadmap"],
+    "args": ["assign", "BUG-002", "--release", "v0.3.0", "--move", "--dir", "{project}"],
+    "fixture": "roadmap-mixed",
+    "git": true
+  },
+  {
+    "name": "roadmap-assign-bug-reason",
+    "python": "plan-memory/roadmap.py",
+    "rust": ["plan-memory", "roadmap"],
+    "args": ["assign", "BUG-002", "--release", "v0.3.0", "--move", "--reason", "Cosmetic", "--dir", "{project}"],
+    "fixture": "roadmap-mixed",
+    "git": true,
+    "masks": ["\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}:\\d{2})?"]
+  },
+  {
     "name": "roadmap-assign-taken",
     "python": "plan-memory/roadmap.py",
     "rust": ["plan-memory", "roadmap"],

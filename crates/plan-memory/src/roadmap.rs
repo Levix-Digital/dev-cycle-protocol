@@ -17,7 +17,9 @@ use kernel::py::{
     write_text,
 };
 
-use crate::backlog::{Backlog, Item, id_match, load_backlog, lstrip, rstrip};
+use crate::backlog::{
+    Backlog, BacklogFile, Item, SEVERITIES, contains, id_match, load_backlog, lstrip, rstrip,
+};
 
 pub const STATUSES: [&str; 3] = ["planned", "in_progress", "released"];
 const NO_ITEMS: &str = "-";
@@ -938,6 +940,80 @@ fn warnings(roadmap: &Roadmap, backlog: Option<&Backlog>) -> Vec<String> {
     notes
 }
 
+/// Removes the `Deferred` record of items taken out of the roadmap.
+fn clear_deferrals(dir: Option<&str>, ids: &[String]) -> Result<(), RoadmapError> {
+    let bf = BacklogFile::new(dir)?;
+    if !bf.exists() {
+        return Ok(());
+    }
+    let mut backlog = bf.load()?;
+    let mut changed = false;
+    for id in ids {
+        if backlog.find(id).is_ok_and(|i| i.deferred().is_some()) {
+            changed |= backlog.defer(id, None)?;
+        }
+    }
+    if changed {
+        bf.save(&backlog)?;
+    }
+    Ok(())
+}
+
+/// Keeps the `Deferred` record of the bugs just assigned to `release`: the user's reason when
+/// given, and no record left from another release. Saves the backlog when it changed and
+/// returns the lines to print.
+fn record_deferral(
+    dir: Option<&str>,
+    roadmap: &Roadmap,
+    ids: &[String],
+    release: &str,
+    reason: Option<&str>,
+) -> Result<Vec<String>, RoadmapError> {
+    let bf = BacklogFile::new(dir)?;
+    let mut backlog = bf.load()?;
+    let mut lines = Vec::new();
+    let mut changed = false;
+    for id in ids {
+        let bug = backlog.find(id)?;
+        if bug.kind() != Some("bug") {
+            continue;
+        }
+        let severity = bug.get("Severity");
+        if let Some(reason) = reason {
+            if !SEVERITIES.contains(&severity.as_str())
+                || contains(&bf.blocking_severities, &severity)?
+            {
+                return error(format!(
+                    "--reason is for bugs whose severity does not block; {id} is '{severity}'"
+                ));
+            }
+            changed |= backlog.defer(id, Some((release, reason)))?;
+            lines.push(format!("📝 {id}: reason recorded in {}", bf.rel()?));
+        } else if bug.deferred().is_some_and(|(to, _)| to != release) {
+            changed |= backlog.defer(id, None)?;
+        }
+    }
+    if reason.is_some() && lines.is_empty() {
+        return error("--reason is for bugs moved to a later release; no bug was given");
+    }
+    let triage = crate::backlog::triage(
+        &backlog,
+        Some(roadmap),
+        &bf.blocking_severities,
+        &bf.bug_deadline,
+        &[],
+    )?;
+    for (bug, why) in &triage.untriaged {
+        if ids.contains(&bug.id) {
+            lines.push(format!("⚠️ Gates 3 and 8 will report {}: {why}", bug.id));
+        }
+    }
+    if changed {
+        bf.save(&backlog)?;
+    }
+    Ok(lines)
+}
+
 fn dumps(value: &Value) -> Result<String, Crash> {
     json::dumps(value, Some(2))
 }
@@ -1153,16 +1229,23 @@ fn cmd(args: &Parsed) -> Result<u8, RoadmapError> {
         "assign" => {
             let release = args.value("release").unwrap_or("");
             let move_items = args.flag("move");
+            let reason = args.value("reason").map(strip);
+            if reason == Some("") {
+                return error("--reason must not be empty");
+            }
             let ids = expand(backlog, &args.list("ids"), &roadmap, move_items)?;
             let added = roadmap.assign(&ids, release, move_items)?;
-            if added.is_empty() {
+            let mut lines = vec![if added.is_empty() {
                 format!("ℹ️ Nothing to add to {release}.")
             } else {
                 format!("✅ {release}: added {}", added.join(", "))
-            }
+            }];
+            lines.extend(record_deferral(dir, &roadmap, &ids, release, reason)?);
+            lines.join("\n")
         }
         "unassign" => {
             let removed = roadmap.unassign(&args.list("ids"))?;
+            clear_deferrals(dir, &removed)?;
             format!("✅ Removed {} from the roadmap", removed.join(", "))
         }
         other => return error(format!("unknown command '{other}'")),
@@ -1197,7 +1280,11 @@ fn command_parser(name: &str) -> Parser {
         "assign" => p
             .positional_plus("ids")
             .required_option("--release", "")
-            .flag("--move", "Move items that are in another release"),
+            .flag("--move", "Move items that are in another release")
+            .option(
+                "--reason",
+                "Why the user moves a bug that does not block to a later release (recorded on the bug)",
+            ),
         "unassign" => p.positional_plus("ids"),
         "show" | "current" => p.flag("--json", ""),
         _ => p,

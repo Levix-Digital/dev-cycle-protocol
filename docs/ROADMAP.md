@@ -13,7 +13,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v2.10.1: Release approval enforced
 - **Status**: planned
 - **Goal**: No release is published without the user's approval: every publishing environment has a required reviewer, checked at the release gate, and the agent never runs a publishing workflow
-- **Items**: IMP-014
+- **Items**: IMP-014, BUG-009, BUG-007
 
 ## v2.11.0: Foundations for the protocol as a tool
 - **Status**: planned

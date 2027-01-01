@@ -1132,7 +1132,16 @@ fn verify_gate_8(cwd: &str, project_name: &str, run: Option<&str>) -> Result<boo
                     listing.join(", ")
                 ));
             }
-            let untriaged = bf.triage(&backlog, &[]).map_err(roadmap_crash)?.untriaged;
+            let triage = bf.triage(&backlog, &[]).map_err(roadmap_crash)?;
+            if !triage.deferred.is_empty() {
+                line(
+                    "ℹ️ Bugs the user moved to a later release; list them as known limitations in the release notes:",
+                );
+                for (b, to, reason) in &triage.deferred {
+                    line(&untriaged_line(b, &format!("moved to {to}: {reason}")));
+                }
+            }
+            let untriaged = triage.untriaged;
             if !untriaged.is_empty() {
                 line(
                     "❌ Open bugs not triaged (a severity, and the next release at the latest for the bugs that do not block; roadmap.py assign <ID> --release <vX.Y.Z> [--move]):",
