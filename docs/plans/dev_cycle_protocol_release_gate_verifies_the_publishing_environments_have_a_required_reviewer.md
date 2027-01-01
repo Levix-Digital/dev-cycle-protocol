@@ -7,7 +7,7 @@ version: 2.10.1
 status: draft
 author: LeviGuilherme
 created_at: '2026-11-13T21:18:21'
-updated_at: '2026-11-13T21:18:21'
+updated_at: '2027-01-01T22:01:40'
 session_id: null
 tags: []
 supersedes: null
@@ -15,12 +15,24 @@ superseded_by: null
 parent_plan_id: null
 backlog_items:
 - IMP-014
-milestones: []
+milestones:
+- name: Check and command
+  done: false
+- name: Gates rc and 8
+  done: false
+- name: Rules and documentation
+  done: false
+- name: Versions and pull request
+  done: false
 status_log:
 - at: '2026-11-13T21:18:21'
   by: LeviGuilherme
   status: draft
   note: Plan created
+- at: '2027-01-01T22:01:40'
+  by: LeviGuilherme
+  status: draft
+  note: Plan updated
 ---
 
 # Release gate verifies the publishing environments have a required reviewer
@@ -36,42 +48,64 @@ Plan for the backlog items below (`dev-cycle-protocol` Phases 1 and 2).
 
 ## 1. Goal and decisions
 
-A release is published only after a person approves it. Today the protocol asks for it in prose (`devops-release`: the `release` environment with the user as required reviewer; the agent never runs `promote.yml`), but nothing checks it. On 2026-11-13 this repository's `release` environment had no reviewer, and the agent started Mirror releases, which published releases with no approval. This plan turns the rule into a check and widens it to every publishing workflow.
+A final release is published only after a person approves it. The protocol asks for it in prose (`devops-release`: the `release` environment with the user as required reviewer; the agent never runs `promote.yml`), but nothing checks it. On 2026-11-13 this repository's `release` environment had no reviewer and the agent started Mirror releases. This plan turns the rule into a check at the two release gates and widens it to every publishing workflow.
 
-- **D1 — The check reads the environment, not the workflow file.** `check_ci_policy` already sees `environment:` in the file; the missing piece is whether that environment, on the platform, holds the run for a reviewer. It is read through the GitHub API with `gh` (`repos/{repo}/environments/{name}`, `protection_rules[].type == "required_reviewers"` with at least one reviewer), the same way `pr_providers` reaches the platform.
-- **D2 — Error at the rc gate, warning elsewhere.** `verify_gate rc` fails when an environment used by a publishing workflow is missing or has no required reviewer, since that gate is the last step before the user's promotion. `check_ci_policy` stays a file-only check (its behavior and golden files do not change); it gains nothing here.
-- **D3 — No platform access is not a pass.** When `gh` is missing, not signed in or the API refuses, the rc gate fails with the command the user runs to check it by hand; it never assumes the environment is protected.
-- **D4 — Publishing workflow** means a workflow that publishes a release or creates a release tag (`publishes_release()` or `TAG_PUSH_RE` in `check_ci_policy`, reused, not copied), including `mirror-releases.yml`, `promote.yml` and `release.yml` when it runs on its own.
-- **D5 — The agent never runs a publishing workflow.** The rule in `devops-release` and `dev-cycle-protocol` changes from "never runs the promote workflow" to "never starts a workflow that publishes a release or creates a release tag (promote, mirror, release by dispatch)": it hands the user the command.
-- **Alternative rejected**: making `check_ci_policy` call the API. It would change a parity-tested command and make a file check depend on the network.
+State on 2027-01-01: the promotion of v2.10.0 waited for an approval by the owner, so the `release` environment of this repository held that run. The check keeps it that way.
+
+- **D1: The check reads the environment on the platform.** `check_ci_policy` only sees `environment:` in the file. The new check asks the GitHub API (`repos/{repo}/environments/{name}`) for a protection rule of type `required_reviewers` with at least one reviewer. Anyone who can read the repository can read it.
+- **D2: It runs at gate `rc` and at gate `8`.** Gate 8 is the last step before the promotion, so a check at `rc` alone could be stale by then. A missing environment or reviewer is an error in both. `check_ci_policy` stays a check of files only, with no network, and its golden files do not change. This differs from the backlog item, which also asked for the error there; gate 8 already runs both, so the protection is the same.
+- **D3: What cannot be verified does not pass by itself.** With no `gh`, no sign-in, a refused call or an environment name that is an expression, the gate fails, says why and shows the settings page to look at. It passes only with `--accept-unverified-approval "<the user's reason>"`, given by the user, as `--accept-open-bugs` works at gate 3. The gate prints the reason as a warning and the agent copies it into the notes of the candidate's run. This differs from the backlog item, which asked for a warning only. Two cases need it: cloud sessions, where the proxy refuses the environments API, and private repositories on the GitHub Free, Pro and Team plans, where required reviewers do not exist.
+- **D4: What needs an approver.** Publishing workflows are divided by what starts them:
+  - **By hand** (`promote.yml`, `mirror-releases.yml`): `workflow_dispatch` in a workflow that creates a release tag, or that publishes a release and has no `push` trigger. Each job that tags or publishes must name an environment, or need a job that does. No environment is an error.
+  - **Automatic** (`engine.yml` on a merge, `release.yml` on a candidate tag, `tag-on-merge.yml`): the merge or the candidate is their gate (IMP-015), so no environment is asked for. They are listed in the output. If one names an environment, that environment is checked too.
+
+  The draft failed every publishing workflow with no environment, which would have blocked this repository because of `engine.yml` and `release.yml`.
+- **D5: The agent never starts nor approves a publication.** The rule changes from "never runs the promote workflow" to: never starts a workflow that publishes a release or creates a release tag (promote, mirror, engine or release by dispatch), and never approves a run waiting in an environment. It hands the user the command or the link.
+- **Known limit**: when the agent works with the owner's own GitHub credentials, the platform cannot tell them apart. The reviewer stops a publication that nobody approved; D5 is what forbids the agent from approving it. An approval only the owner can make is FEAT-044 and the signature of v3.0.0, not this patch.
+- **Without Spec Kit**: one command and one gate check, so the detail stays in this plan (gate 3 shows its usual warning).
 
 ## 2. Design (`software-design`)
 
-`crates/devops-release`: a new function `release_environments(root, repo)` that lists the publishing workflows and their `environment:` names (from the loaded workflows of `check_ci_policy`), and a `check_release_environments` command that queries each one through `gh api` and prints one line per environment (`✅ release: required reviewers LeviGuilherme`, `❌ release: no required reviewer`). The `gh` call goes through a small trait so tests feed canned API answers. `verify_gate rc` calls it after the manual test run check and fails on any ❌. The repository comes from the `origin` remote, as `pr_providers` does.
+- `crates/devops-release/src/release_environments.rs` (new): classifies the workflows (D4), reads each job's `environment:` (a string or `name:`) and `needs:`, queries each environment once and returns the findings. The platform call sits behind a small trait, so tests feed canned answers.
+- `check_ci_policy.rs`: `load_workflows`, the publishing patterns and the parsed jobs become visible inside the crate and are reused, not copied. Its output does not change.
+- `parse_remote` moves from `pr_providers` to `kernel`, because `devops-release` cannot depend on `dev-cycle-protocol`. The repository comes from `origin`; a GitHub Enterprise host is passed with `--hostname`.
+- Command `devops-release check_release_environments [--dir D]`, exit code 1 on errors:
+  - `✅ release: approved by LeviGuilherme (promote.yml, mirror-releases.yml)`
+  - `❌ release: no required reviewer (promote.yml); add one in Settings > Environments > release`
+  - `❌ mirror-releases.yml: job 'mirror' publishes with no environment`
+  - `❌ release: could not be verified (HTTP 403)`
+  - `ℹ️ engine.yml, release.yml: start on a merge or a candidate tag; no approver asked for`
+- `verify_gate` calls it for `rc` and `8` when the project has `.github/workflows`. With no publishing workflow, or on GitLab, it prints one line and does not block.
 
 ## 3. Affected surfaces and files
 
-New command `devops-release check_release_environments`; `verify_gate rc` output gains the environment lines. Files: `crates/devops-release/src/release_environments.rs` (new), `crates/devops-release/src/lib.rs`, `crates/dev-cycle-protocol/src/verify_gate.rs`, `devops-release/SKILL.md`, `dev-cycle-protocol/SKILL.md`, `docs/maintaining.md`, `engine-version` and `Cargo.toml` (engine bump), `.claude-plugin/plugin.json` (2.10.1).
+New command, new option `--accept-unverified-approval` of `verify_gate`, new lines in the output of gates `rc` and `8`. Files: `crates/devops-release/src/{release_environments,check_ci_policy,lib}.rs`, `crates/dev-cycle-protocol/src/{verify_gate,pr_providers}.rs`, `crates/kernel/src`, `crates/dev-cycle/src/main.rs`, the skills and documents of section 5, `Cargo.toml` and `engine-version` (0.47.0), `.claude-plugin/plugin.json` (2.10.1). `mirror-releases.yml` and `promote.yml` already name the environment and do not change.
 
 ## 4. Tests (`quality-assurance`)
 
-Unit tests with canned API answers: environment with a reviewer passes; no protection rules, an empty reviewer list, a missing environment (404) and a refused call each fail with their message; a publishing workflow with no `environment:` fails. A parity case for the new command with a stubbed `gh`. Existing parity cases of `check_ci_policy` and `verify_gate` stay unchanged except the rc gate cases, whose golden files gain the environment lines (recorded and reviewed in the pull request). Manual test: the release candidate test of `tests/MANUAL_TESTS.md` gains a step that removes the reviewer and expects the rc gate to fail.
+- **Unit**, with canned answers: a user or a team as reviewer passes; no rules, only a wait timer, an empty reviewer list and a missing environment (404) fail; a refused call, no `gh` and an expression as name are "not verified"; an environment shared by two workflows is queried once.
+- **Classification**, on this repository's five workflows and the templates: promote and mirror by hand, engine, release and tag-on-merge automatic; a job covered through `needs`; a publishing job outside the environment fails.
+- **Gates**: `rc` and `8` fail on each error, and pass with `--accept-unverified-approval` showing the reason; an empty reason is refused.
+- **Parity**: new cases for the command with a stubbed `gh`; golden files of gates `rc` and `8` change only for fixtures that have workflows, and the diff is reviewed in the pull request. `check_ci_policy` golden files stay equal.
+- **Manual**: MT-RC-004 gains a step: remove the reviewer in the sample repository, expect gates `rc` and `8` to fail, put it back and expect them to pass.
 
 ## 5. Documentation (`architecture-docs`, `user-docs`)
 
-`devops-release/SKILL.md` and `dev-cycle-protocol/SKILL.md`: the widened rule (D5) and the new check. `docs/maintaining.md`: the `release` environment with a required reviewer is a prerequisite that the rc gate verifies.
+`devops-release/SKILL.md` and `dev-cycle-protocol/SKILL.md` (D5, the command, the gate tables and the option), `README.md` (gates), `docs/maintaining.md` (the reviewer is a prerequisite the gates verify; the same rule for Mirror releases), `docs/cloud-sessions.md` (what to do where the API is refused), `docs/architecture/quality-release.md`, and the header of `templates/promote.yml`.
 
 ## 6. CI, release and observability (`devops-release`)
 
-No workflow change. Version impact: patch, v2.10.1 (engine bump for the new command). The check runs locally at the rc gate, not in CI, since the workflow token cannot read environment protection rules.
+No workflow change. The check runs at the gates, not in CI. Patch release v2.10.1 with engine 0.47.0, and the last item of that release: BUG-007 and BUG-009 are merged.
+
+After the merge: the Engine workflow publishes 0.47.0; the owner pushes the tag `v2.10.1-rc.1`; the candidate's manual tests run; gates `rc` and `8`; the owner promotes and approves. Once v2.10.1 is published, a message through `dcp-integrations` tells every project in the registry that uses the protocol to update to it, as the owner asked on 2027-01-01.
 
 ## 7. Security, migration and rollback
 
-Read-only API call with the user's own `gh` session; no new secret. Projects without a protected environment start failing the rc gate: that is the intended change, and the message names the setting to fix. Rollback: revert the pull request.
+A read-only call with the user's own `gh` session; no new secret. Projects whose environment has no reviewer start failing gates `rc` and `8`: that is the intended change, and the message names the setting to fix. Rollback: revert the pull request.
 
 ## 8. Execution steps and milestones
 
-1. Check and command: `release_environments` and `check_release_environments`, with unit and parity tests.
-2. Gate: `verify_gate rc` calls it; rc golden files recorded.
-3. Rules and documentation: D5 in both skills, `docs/maintaining.md`, manual test step.
-4. Version bump to 2.10.1 and engine bump; checks and pull request.
+1. Check and command: classification, API query, `check_release_environments`, unit and parity tests.
+2. Gates: `rc` and `8` call it, with `--accept-unverified-approval`; golden files recorded.
+3. Rules and documentation: D5 in both skills, the documents of section 5, the manual test step.
+4. Versions and pull request: engine 0.47.0, product 2.10.1, full checks.
