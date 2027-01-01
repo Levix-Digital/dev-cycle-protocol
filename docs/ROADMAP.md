@@ -15,6 +15,11 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Goal**: No release is published without the user's approval: every publishing environment has a required reviewer, checked at the release gate, and the agent never runs a publishing workflow
 - **Items**: IMP-014, BUG-009, BUG-007
 
+## v2.10.2: Security in the cycle
+- **Status**: planned
+- **Goal**: Security has an owner and runs in every cycle: a security role with its own skill, each risky change carries a threat model checked at gate 3, pull requests are blocked on secrets in content, invented or vulnerable dependencies and insecure code, the release candidate is attacked in a visible phase with its findings coming back as triaged bugs that hold the release gate, and vulnerabilities found after a release have a response path
+- **Items**: FEAT-057, FEAT-058, FEAT-059, FEAT-021, FEAT-011, FEAT-012, FEAT-020
+
 ## v2.11.0: Foundations for the protocol as a tool
 - **Status**: planned
 - **Goal**: The engine binary is dcp and its printed texts name its commands, Spec Kit comes inside the dcp binary, offline, with no uv, Python, bash or PowerShell in the project, the developer always sees which phase, step and gate the protocol is on through standard status lines, and release candidates are published automatically after the merge gate
@@ -32,13 +37,13 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 
 ## v3.2.0: Guardrails for agent-written code
 - **Status**: planned
-- **Goal**: Pull requests are blocked on invented or vulnerable dependencies, weakened tests, changes outside the plan and insecure code, as checks of the phase contracts, plans declare the dependencies between milestones, onboarding gains levels 2 and 3, and this repository runs on the protocol itself
-- **Items**: FEAT-011, IMP-006, IMP-007, FEAT-012, IMP-002, IMP-004, FEAT-006
+- **Goal**: Pull requests are blocked on weakened tests and changes outside the plan, as checks of the phase contracts, plans declare the dependencies between milestones, onboarding gains levels 2 and 3, and this repository runs on the protocol itself
+- **Items**: IMP-006, IMP-007, IMP-002, IMP-004, FEAT-006
 
 ## v3.3.0: Cycle feedback
 - **Status**: planned
-- **Goal**: Other products join the released protocol: Aurora Dev Suite reads each project's cycle state through dcp diagnose --json and its settings through dcp config, and providers join the cycle through a generic extension point; production problems come back as triaged bugs, the user's gates come with a review brief, the cycle measures itself automatically at the end of every phase and offers its metrics and a readiness score to Aurora Dev Suite, performance budgets are enforced, each risky change carries a threat model, the release candidate is attacked with its findings coming back as triaged bugs, CI failures and new issues come back every night as triaged bugs, and each role keeps the lessons of past cycles in a LanceDB store that can live locally, in remote storage or in the repository, and a change that touches another project's contracts holds the cycle until every involved project has approved it, and every network destination of dcp is declared and opened through the Levix network gateway
-- **Items**: FEAT-019, FEAT-017, FEAT-018, FEAT-013, FEAT-014, FEAT-015, FEAT-022, IMP-010, FEAT-031, FEAT-016, FEAT-021, FEAT-020, FEAT-032, FEAT-033, IMP-016
+- **Goal**: Other products join the released protocol: Aurora Dev Suite reads each project's cycle state through dcp diagnose --json and its settings through dcp config, and providers join the cycle through a generic extension point; production problems come back as triaged bugs, the user's gates come with a review brief, the cycle measures itself automatically at the end of every phase and offers its metrics and a readiness score to Aurora Dev Suite, performance budgets are enforced, CI failures and new issues come back every night as triaged bugs, and each role keeps the lessons of past cycles in a LanceDB store that can live locally, in remote storage or in the repository, and a change that touches another project's contracts holds the cycle until every involved project has approved it, and every network destination of dcp is declared and opened through the Levix network gateway
+- **Items**: FEAT-019, FEAT-017, FEAT-018, FEAT-013, FEAT-014, FEAT-015, FEAT-022, IMP-010, FEAT-031, FEAT-016, FEAT-032, FEAT-033, IMP-016
 
 ## v3.4.0: Platforms and infrastructure
 - **Status**: planned

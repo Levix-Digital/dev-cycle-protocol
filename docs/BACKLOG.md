@@ -376,6 +376,30 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A project with one person can pass its own gates, without pretending that someone else reviewed (ADR-0018). (1) .dev-cycle.json declares the owners, each with a public key, and whether an owner may approve their own work; the CI job reads both from the base branch. (2) dcp approve shows what is being approved (the gate, the plan or the change, its digest) and signs it with the owner's key, which asks for a passphrase or a touch of a hardware key at every approval, as sudo asks for a password, so a coding agent that holds the owner's platform credential cannot approve alone. (3) The CI job verifies the signature against the digest of the code; an approval does not carry over to a later change. (4) The trail and the CI result say self-approved by the owner, never reviewed. (5) In a project with more than one person self-approval is off unless the team turns it on through a reviewed change. (6) There is no privileged mode inside the binary (FEAT-044): the owner is data in the configuration, and the proof is checked outside the session. (7) The same signature is the named approval of the emergency path (FEAT-052). Done with FEAT-038. To settle when planned: the signing tool (the SSH signatures Git already uses are the first candidate), keys kept unlocked by an agent process, the first setup of a repository with no base configuration, and a lost key. Acceptance: with one person in the project, a gate signed by the owner passes the CI job marked as self-approved; the same gate approved with the platform credential alone, or signed for another digest, fails.
 
+### FEAT-057: Security role with its own skill and checker
+- **Priority**: high
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2027-01-01, 2027-01-01, security brought forward discussion
+- **Plan**: -
+- **Description**: Security gets an owner in the cycle, like every other role: a role skill, security, in the roles table of the orchestrator, with its rules and a checker run before leaving each phase it takes part in. It owns the threat model section of the plan (FEAT-021), the security checks of pull request CI (FEAT-011 dependencies, FEAT-012 static analysis, FEAT-058 secret scanning), the assessment of the release candidate (FEAT-020, whose security-assessment skill becomes part of this role) and the response to vulnerabilities after a release (FEAT-059). The assessment of the candidate becomes a visible phase of the cycle, between the release candidate and the acceptance gate, in the diagram and in the phase list. The security section of .dev-cycle.json holds what the role needs (which checks are on, the assessment targets, accepted risks with reason and expiry). Principle 6 and the security item of the code review checklist point to the role instead of repeating its rules. A project can turn off only what does not apply to it (for example the assessment, for a library), never the role.
+
+### FEAT-058: Secret scanning by content in the gates and in CI
+- **Priority**: high
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2027-01-01, 2027-01-01, security brought forward discussion
+- **Plan**: -
+- **Description**: Secret hygiene today flags credential files by file name only, so a key pasted into source code, a configuration file or a test passes every gate. The gates and pull request CI scan content with a free tool (gitleaks): staged and changed files at gates 0, 3 and 8, the pull request's commits in CI with a finding failing the merge gate, and the whole history once at onboarding, reported as bugs with the steps to rotate and remove each secret. An allowlist in the repository records false positives with a reason. Rotation is always the user's: the protocol never handles or prints the value of a secret, only its location and kind. Workflow templates for the main CI providers.
+
+### FEAT-059: Vulnerability response after a release
+- **Priority**: medium
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2027-01-01, 2027-01-01, security brought forward discussion
+- **Plan**: -
+- **Description**: A vulnerability found after a release has a defined path. Onboarding adds a SECURITY.md with how to report one privately and the supported versions. A scheduled CI job reruns the dependency audit (FEAT-011) and, where the assessment is on, the scan of the deployed candidate (FEAT-020) against released versions, since new vulnerabilities appear without code changes; each new finding becomes a backlog bug with its severity taken from its CVSS score, so bugs first applies. A critical or high one takes the hotfix path of the branching model, with a time to fix per severity recorded in the TECH_SPEC and checked by the diagnosis, and the release notes of the fix name the vulnerability and the affected versions.
+
 ## Improvements
 
 ### IMP-002: Adopt the protocol in this repository (dogfooding)
