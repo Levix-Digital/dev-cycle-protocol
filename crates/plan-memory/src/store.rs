@@ -445,8 +445,12 @@ fn plan_id_of(name: &str) -> String {
 
 /// `read_plan(path)`.
 pub fn read_plan(path: &str, name: &str) -> Result<Plan, Crash> {
-    let raw = read_text(std::path::Path::new(path))?;
-    let (meta, body, _) = split_frontmatter(&raw)?;
+    parse_plan(&read_text(std::path::Path::new(path))?, path, name)
+}
+
+/// A plan from the text of its file.
+pub fn parse_plan(raw: &str, path: &str, name: &str) -> Result<Plan, Crash> {
+    let (meta, body, _) = split_frontmatter(raw)?;
     let Value::Dict(mut meta) = meta else {
         return Err(no_attribute(&meta, "setdefault"));
     };

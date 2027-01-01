@@ -311,6 +311,19 @@ fn untriaged_line(b: &Item, why: &str) -> String {
     format!("   {} ({rank}) {}: {why}", b.id, b.title)
 }
 
+/// The items whose change is merged and that are still open in the backlog.
+fn report_merged(bf: &BacklogFile, backlog: &Backlog) -> Result<(), Crash> {
+    let merged = bf.to_close(backlog)?;
+    if !merged.is_empty() {
+        let ids: Vec<&str> = merged.iter().map(|i| i.id.as_str()).collect();
+        line(&format!(
+            "⚠️ Merged and not closed in the backlog: {} (plan-memory/backlog.py close-merged).",
+            ids.join(", ")
+        ));
+    }
+    Ok(())
+}
+
 /// Open bugs with a blocking severity, and bugs not triaged yet, come before any plan that is
 /// not a bug plan.
 fn check_bugs_first(
@@ -332,7 +345,8 @@ fn check_bugs_first(
         ));
     }
     let mut blocking = Vec::new();
-    for b in backlog.blocking_bugs(&bf.blocking_severities)? {
+    report_merged(&bf, &backlog)?;
+    for b in bf.blocking_bugs(&backlog)? {
         if !plan.backlog_items()?.contains(&b.id) {
             blocking.push(b);
         }
@@ -1120,7 +1134,8 @@ fn verify_gate_8(cwd: &str, project_name: &str, run: Option<&str>) -> Result<boo
             let Some(backlog) = backlog else {
                 return Ok(());
             };
-            let open_bugs = backlog.blocking_bugs(&bf.blocking_severities)?;
+            report_merged(&bf, &backlog)?;
+            let open_bugs = bf.blocking_bugs(&backlog)?;
             if !open_bugs.is_empty() {
                 let listing: Vec<String> = open_bugs
                     .iter()
@@ -1178,11 +1193,17 @@ fn verify_gate_8(cwd: &str, project_name: &str, run: Option<&str>) -> Result<boo
                     rf.rel()?
                 )),
                 (Some(release), _) => {
-                    let (_, backlog) = load_backlog(cwd)?;
+                    let (bf, backlog) = load_backlog(cwd)?;
+                    let merged: Vec<&Item> = match &backlog {
+                        Some(b) => bf.to_close(b)?,
+                        None => Vec::new(),
+                    };
                     let mut still_open = Vec::new();
                     for item_id in release.items() {
                         let item = backlog.as_ref().and_then(|b| b.find(&item_id).ok());
-                        if let Some(item) = item.filter(|i| !i.closed()) {
+                        if let Some(item) =
+                            item.filter(|i| !i.closed() && !contains_item(&merged, i))
+                        {
                             still_open.push(format!(
                                 "{} [{}] {}",
                                 item.id,
@@ -1192,7 +1213,11 @@ fn verify_gate_8(cwd: &str, project_name: &str, run: Option<&str>) -> Result<boo
                         }
                     }
                     if still_open.is_empty() {
-                        line(&format!("✅ Every item of {} is closed.", release.version));
+                        line(&format!(
+                            "✅ Every item of {} is closed{}.",
+                            release.version,
+                            if merged.is_empty() { "" } else { " or merged" }
+                        ));
                     } else {
                         line(&format!(
                             "⚠️ Items of {} still open; the user decides whether they move to the next release (roadmap.py assign --move): {}",

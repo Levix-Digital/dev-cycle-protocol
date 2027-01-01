@@ -97,7 +97,7 @@ fn defaults_without_manifest() {
     assert_section(
         &cfg,
         "backlog",
-        r#"{"file": "docs/BACKLOG.md", "blocking_severities": ["critical", "high", "medium"], "bug_deadline": "next_release"}"#,
+        r#"{"file": "docs/BACKLOG.md", "blocking_severities": ["critical", "high", "medium"], "bug_deadline": "next_release", "close_on": "merge"}"#,
     );
     assert!(key(cfg.section("architecture"), "style").is_none());
     assert!(cfg.validate().is_empty());
@@ -175,7 +175,7 @@ fn validation_reports_problems() {
     d.manifest(
         r#"{"architecture": {"style": "spaghetti"},
             "devops": {"observability": "telepathy", "release_candidates": "yes"},
-            "test_commands": "cargo test", "backlog": {"blocking_severities": ["urgent"]},
+            "test_commands": "cargo test", "backlog": {"blocking_severities": ["urgent"], "close_on": "release"},
             "mystery": 1}"#,
     );
     let text = problems(&d.config());
@@ -186,6 +186,7 @@ fn validation_reports_problems() {
         "test_commands must be a list",
         "unknown top-level key 'mystery'",
         "backlog.blocking_severities",
+        "backlog.close_on",
     ] {
         assert!(text.contains(piece), "{piece:?} not in:\n{text}");
     }

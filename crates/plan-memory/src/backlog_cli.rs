@@ -82,6 +82,7 @@ fn counts(backlog: &Backlog) -> Vec<Counts> {
 fn summary_data(
     backlog: &Backlog,
     blocking: &Value,
+    blocking_bugs: &[&Item],
     untriaged: &[(&Item, String)],
 ) -> Result<Dict, Crash> {
     let mut types = Dict::new();
@@ -95,11 +96,7 @@ fn summary_data(
     let mut data = Dict::new();
     data.insert("types", Value::Dict(types));
     data.insert("blocking_severities", blocking.clone());
-    let ids = backlog
-        .blocking_bugs(blocking)?
-        .iter()
-        .map(|i| Value::str(&i.id))
-        .collect();
+    let ids = blocking_bugs.iter().map(|i| Value::str(&i.id)).collect();
     data.insert("blocking_bugs", Value::List(ids));
     let untriaged = untriaged
         .iter()
@@ -136,7 +133,14 @@ fn print_summary(backlog: &Backlog, bf: &BacklogFile) -> Result<(), RoadmapError
         "   Closed       : {}",
         backlog.items().filter(|i| i.closed()).count()
     ));
-    let blocking = backlog.blocking_bugs(&bf.blocking_severities)?;
+    let merged = bf.to_close(backlog)?;
+    if !merged.is_empty() {
+        println("\n✅ Merged and not closed yet (backlog.py close-merged):");
+        for item in &merged {
+            println(&format!("   {}", line_of(item)));
+        }
+    }
+    let blocking = bf.blocking_bugs(backlog)?;
     if !blocking.is_empty() {
         println(&format!(
             "\n🐞 Open bugs that come before new work ({}):",
@@ -156,6 +160,7 @@ fn print_summary(backlog: &Backlog, bf: &BacklogFile) -> Result<(), RoadmapError
     let listed = |i: &Item| {
         blocking.iter().any(|b| std::ptr::eq(*b, i))
             || untriaged.iter().any(|(b, _)| std::ptr::eq(*b, i))
+            || merged.iter().any(|m| std::ptr::eq(*m, i))
     };
     for (kind, _, heading) in TYPES {
         let items: Vec<&Item> = backlog
@@ -432,6 +437,63 @@ fn promote(
     Ok(())
 }
 
+/// Closes the items whose plan is completed on the work base.
+fn close_merged(
+    bf: &BacklogFile,
+    backlog: &mut Backlog,
+    args: &Parsed,
+) -> Result<(), RoadmapError> {
+    let given = |name: &str| args.value(name).map(strip).filter(|v| !v.is_empty());
+    let Some(base) = bf.base_ref() else {
+        return error(format!(
+            "the work base '{}' is not a branch of this repository; fetch it first",
+            bf.work_base.as_deref().unwrap_or("?")
+        ));
+    };
+    let only = given("plan");
+    let merged: Vec<(String, String)> = bf
+        .merged(backlog)?
+        .into_iter()
+        .filter(|(_, plan)| only.is_none_or(|p| p == plan))
+        .map(|(i, plan)| (i.id.clone(), plan))
+        .collect();
+    if merged.is_empty() {
+        println(&format!(
+            "ℹ️ No item in progress has its plan completed on {base} (run git fetch first if it is not up to date)."
+        ));
+        return Ok(());
+    }
+    let deployed = given("deployed");
+    if bf.close_on_deploy && deployed.is_none() {
+        let ids: Vec<&str> = merged.iter().map(|(id, _)| id.as_str()).collect();
+        return error(format!(
+            "{} merged, and backlog.close_on is deploy: verify the deploy and pass --deployed \"<evidence>\"",
+            ids.join(", ")
+        ));
+    }
+    for (id, plan) in &merged {
+        let mut closed = format!("{}, plan {plan}", today());
+        if let Some(r) = given("ref") {
+            closed.push_str(&format!(", {r}"));
+        }
+        if let Some(d) = deployed {
+            closed.push_str(&format!(", deployed: {d}"));
+        }
+        backlog.close(id, "done", &closed)?;
+    }
+    bf.save(backlog)?;
+    for (id, plan) in &merged {
+        println(&format!(
+            "✅ {id} closed as done (plan '{plan}' is completed on {base})"
+        ));
+    }
+    println(&format!(
+        "👉 Commit {} with the next change; it needs no pull request of its own.",
+        bf.rel()?
+    ));
+    Ok(())
+}
+
 fn dumps_list(items: &[&Item]) -> Result<String, Crash> {
     let list = items.iter().map(|i| Value::Dict(i.to_dict())).collect();
     json::dumps(&Value::List(list), Some(2))
@@ -534,7 +596,7 @@ fn cmd(args: &Parsed) -> Result<u8, RoadmapError> {
                     println("[]");
                 } else {
                     let empty = Backlog::parse("");
-                    let data = summary_data(&empty, &bf.blocking_severities, &[])?;
+                    let data = summary_data(&empty, &bf.blocking_severities, &[], &[])?;
                     println(&json::dumps_ascii(&Value::Dict(data), None)?);
                 }
             } else {
@@ -550,7 +612,12 @@ fn cmd(args: &Parsed) -> Result<u8, RoadmapError> {
         "summary" => {
             if args.flag("json") {
                 let untriaged = bf.untriaged(&backlog).map_err(uncaught)?;
-                let data = summary_data(&backlog, &bf.blocking_severities, &untriaged)?;
+                let data = summary_data(
+                    &backlog,
+                    &bf.blocking_severities,
+                    &bf.blocking_bugs(&backlog)?,
+                    &untriaged,
+                )?;
                 println(&json::dumps_ascii(&Value::Dict(data), Some(2))?);
             } else {
                 print_summary(&backlog, &bf)?;
@@ -605,6 +672,10 @@ fn cmd(args: &Parsed) -> Result<u8, RoadmapError> {
                 args.value("id"),
                 args.value("version"),
             )?;
+            return Ok(0);
+        }
+        "close-merged" => {
+            close_merged(&bf, &mut backlog, args)?;
             return Ok(0);
         }
         _ => {}
@@ -742,6 +813,13 @@ fn command_parser(name: &str) -> Parser {
         "close" => p
             .positional("id")
             .option("--ref", "Pull request or commit that delivered it"),
+        "close-merged" => p
+            .option("--plan", "Only the items of this plan")
+            .option("--ref", "Pull request or commit that delivered them")
+            .option(
+                "--deployed",
+                "Evidence of the verified deploy (required with backlog.close_on: deploy)",
+            ),
         "drop" => p.positional("id").required_option("--reason", ""),
         "duplicate" => p.positional("id").required_option("--of", ""),
         "supersede" => p
@@ -785,6 +863,10 @@ fn run(argv: &[String]) -> Result<u8, Crash> {
             ("show", "Show one item"),
             ("set", "Change fields of an open item"),
             ("close", "Close an item as done"),
+            (
+                "close-merged",
+                "Close the items whose plan is completed on the work base (their change is merged)",
+            ),
             ("drop", "Close an item that will not be done"),
             ("duplicate", "Close an item as a duplicate of another"),
             (
