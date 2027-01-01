@@ -42,6 +42,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0016](docs/adr/0016-scope-and-order-of-the-first-release-of-the-protocol-as-a-to.md) | Scope and order of the first release of the protocol as a tool | accepted | v3.0.0 | 2026-12-31 |
 | [ADR-0015](docs/adr/0015-gate-evidence-from-outside-the-session-and-paths-for-small-u.md) | Gate evidence from outside the session and paths for small, urgent and out-of-order work | accepted | v3.0.0 | 2026-12-14 |
 | [ADR-0014](docs/adr/0014-review-in-a-fresh-context-at-a-recorded-level.md) | Review in a fresh context at a recorded level | accepted | v3.0.0 | 2026-12-14 |
 | [ADR-0013](docs/adr/0013-project-set-up-by-dcp-init-with-the-protocol-s-files-governe.md) | Project set up by dcp init, with the protocol's files governed by review | accepted | v3.0.0 | 2026-12-14 |

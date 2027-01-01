@@ -22,13 +22,13 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 
 ## v3.0.0: Protocol as a tool
 - **Status**: planned
-- **Goal**: The protocol is a command-line tool used from inside the coding agent, with a required CI check: one CI job verifies the trail of every pull request, so a change that skipped the cycle cannot be merged by any developer with any agent; the dcp engine keeps the state of the cycle and serves one phase at a time, in order, to a coding agent or to a person; dcp init sets up a project in one command, with the instruction and bridge files, the pinned dcp version and the review rule for the protocol's files; and the protocol's skills become one entry skill
-- **Items**: FEAT-038, FEAT-040, FEAT-041, IMP-018, FEAT-044
+- **Goal**: The protocol is a command-line tool used from inside the coding agent, with a required CI check: one CI job verifies the trail of every pull request, so a change that skipped the cycle cannot be merged by any developer with any agent, on GitHub and GitLab, and a small change takes a short path verified by the same job; the dcp engine keeps the state of the cycle and serves one phase at a time, in order, to a coding agent or to a person; dcp init sets up a project in one command, with the instruction and bridge files, the pinned dcp version and the review rule for the protocol's files; and the protocol's skills become one entry skill
+- **Items**: FEAT-040, FEAT-038, FEAT-046, IMP-018, FEAT-041, FEAT-044
 
 ## v3.1.0: Fresh-context review and paths
 - **Status**: planned
-- **Goal**: Every review runs in a fresh context at a level recorded in the trail, a scheduled test checks each verified coding agent against the protocol, work done out of order is regularized instead of thrown away, and the short and emergency paths are verified without letting the architecture or the documentation drift
-- **Items**: FEAT-042, FEAT-043, FEAT-045, FEAT-046
+- **Goal**: Every review runs in a fresh context at a level recorded in the trail, a scheduled test checks each verified coding agent against the protocol, work done out of order is regularized instead of thrown away, and urgent fixes take an emergency path that is regularized afterwards, without letting the architecture or the documentation drift
+- **Items**: FEAT-042, FEAT-043, FEAT-045, FEAT-052
 
 ## v3.2.0: Guardrails for agent-written code
 - **Status**: planned
@@ -42,7 +42,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 
 ## v3.4.0: Platforms and infrastructure
 - **Status**: planned
-- **Goal**: Pull request review works on Bitbucket, Azure DevOps and Gitea, and the project's infrastructure as code is checked in CI and applied through the release gates
+- **Goal**: Pull request review and the required CI check work on Bitbucket, Azure DevOps and Gitea, and the project's infrastructure as code is checked in CI and applied through the release gates
 - **Items**: FEAT-001, FEAT-010
 
 ## v3.5.0: Gedo checks

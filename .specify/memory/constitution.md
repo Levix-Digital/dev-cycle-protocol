@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 46b3d2b052bdd98cca88dd381b5ab30cbc3bce643286396d4d9e08565920dfc0
-content-sha256: 20bb36cf38b2f478da1ce92635b61e18a1d5d0531471e51afcad7c89dfc901bb
+sources-sha256: 29436979533e6cca44cd895ae3241dfb56144058a44ba427362c361172d1fb64
+content-sha256: b4f846142e6ba3c9dafb65e2c1b3c52de764f695283bdb3d85b57205e50face9
 -->
 # dev-cycle-protocol Constitution
 
@@ -165,6 +165,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0013: Project set up by dcp init, with the protocol's files governed by review (`docs/adr/0013-project-set-up-by-dcp-init-with-the-protocol-s-files-governe.md`)
 - ADR-0014: Review in a fresh context at a recorded level (`docs/adr/0014-review-in-a-fresh-context-at-a-recorded-level.md`)
 - ADR-0015: Gate evidence from outside the session and paths for small, urgent and out-of-order work (`docs/adr/0015-gate-evidence-from-outside-the-session-and-paths-for-small-u.md`)
+- ADR-0016: Scope and order of the first release of the protocol as a tool (`docs/adr/0016-scope-and-order-of-the-first-release-of-the-protocol-as-a-to.md`)
 
 ## Governance
 
@@ -172,4 +173,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.6.0 | **Ratified**: 2026-10-25 | **Last Amended**: 2026-12-15
+**Version**: 1.7.0 | **Ratified**: 2026-10-25 | **Last Amended**: 2027-01-01
