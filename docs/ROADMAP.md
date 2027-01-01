@@ -25,14 +25,14 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Goal**: The protocol is a command-line tool used from inside the coding agent, with a required CI check: one CI job verifies the trail of every pull request, so a change that skipped the cycle cannot be merged by any developer with any agent, on GitHub and GitLab, and a small change takes a short path verified by the same job; the dcp engine keeps the state of the cycle and serves one phase at a time, in order, to a coding agent or to a person; dcp init sets up a project in one command, with the instruction and bridge files, the pinned dcp version and the review rule for the protocol's files; and the protocol's skills become one entry skill
 - **Items**: FEAT-040, FEAT-038, FEAT-046, IMP-018, FEAT-041, FEAT-044
 
-## v3.1.0: Fresh-context review and paths
+## v3.1.0: Public launch: fresh-context review and level 1
 - **Status**: planned
-- **Goal**: Every review runs in a fresh context at a level recorded in the trail, a scheduled test checks each verified coding agent against the protocol, work done out of order is regularized instead of thrown away, and urgent fixes take an emergency path that is regularized afterwards, without letting the architecture or the documentation drift
-- **Items**: FEAT-042, FEAT-043, FEAT-045, FEAT-052
+- **Goal**: The protocol is launched to the public, without waiting for Gedo: a team with an existing repository starts at level 1, on its pull requests only, with a review in a fresh context, a size limit and protected tests required at merge; every review runs in a fresh context at a level recorded in the trail, a scheduled test checks each verified coding agent against the protocol, work done out of order is regularized instead of thrown away, and urgent fixes take an emergency path that is regularized afterwards, without letting the architecture or the documentation drift
+- **Items**: FEAT-042, FEAT-043, FEAT-045, FEAT-052, FEAT-054, IMP-020, ADJ-004, ADJ-005
 
 ## v3.2.0: Guardrails for agent-written code
 - **Status**: planned
-- **Goal**: Pull requests are blocked on invented or vulnerable dependencies, weakened tests, changes outside the plan and insecure code, as checks of the phase contracts, plans declare the dependencies between milestones, onboarding has three levels, and this repository runs on the protocol itself
+- **Goal**: Pull requests are blocked on invented or vulnerable dependencies, weakened tests, changes outside the plan and insecure code, as checks of the phase contracts, plans declare the dependencies between milestones, onboarding gains levels 2 and 3, and this repository runs on the protocol itself
 - **Items**: FEAT-011, IMP-006, IMP-007, FEAT-012, IMP-002, IMP-004, FEAT-006
 
 ## v3.3.0: Cycle feedback

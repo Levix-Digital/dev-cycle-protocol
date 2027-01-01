@@ -46,7 +46,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-10-25, 2026-10-25, platform strategy discussion
 - **Plan**: -
-- **Description**: Lite (dev-cycle, backlog and pull request review, no Phase 0, release candidates or Spec Kit), Standard (plans, design checks, technical docs, Spec Kit for feature plans) and Full (phases 0 to 10, Spec Kit, release candidates, Gedo when enabled), in the README and as a choice in /dev-cycle. Spec Kit is on by default in Standard and Full (see FEAT-040); bug plans and the short path never use it.
+- **Description**: Three levels, each one adding to the one before. Level 1, pull requests only, ships first as FEAT-054 (ADR-0017). This item adds level 2, Standard (backlog, plans, design checks, technical docs, Spec Kit for feature plans) and level 3, Full (phases 0 to 10, Spec Kit, release candidates, Gedo when enabled), with the three levels in the README and as a choice in dcp init and /dev-cycle. Spec Kit is on by default in Standard and Full (see FEAT-040); bug plans and the short path never use it.
 
 ### FEAT-008: Non-overlapping milestone scopes at gate 3 with gedo scope
 - **Priority**: high
@@ -352,6 +352,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The parts of the trail verification and of the governance that need an Admin Hub (ADR-0011, ADR-0013), split from FEAT-038 and FEAT-044 on 2026-12-31 (ADR-0016). (1) In a repository governed by a Hub the CI job verifies that each gate carries a valid Hub attestation for the commit it approves, with the Hub key fingerprint pinned in .dev-cycle.json; the trail format already reserves the fields. (2) The pinned dcp version and the minimum levels come from a policy signed by the Hub, verified against the same fingerprint. (3) The diagnosis says that the Hub governance is active. Waits for the signed approval attestations of the Admin Hub (its FEAT-048, planned for its v0.4.0), so it has no release yet; the attestation and policy formats are agreed with the Hub before this item is planned.
 
+### FEAT-054: Level 1: pull requests only, for repositories that already exist
+- **Priority**: high
+- **Epic**: EPIC-006
+- **Status**: open
+- **Found**: 2027-01-01, 2027-01-01, product strategy review
+- **Plan**: -
+- **Description**: The first step of adoption and the entry of the public launch (ADR-0017): a team with a repository under way uses dcp only on its pull requests, with no backlog, roadmap, plan, Phase 0 or Spec Kit, and its issue tracker stays where it is. (1) dcp init --level 1 writes the configuration, the instruction line and bridge files and the CI job, and nothing else. (2) The phase contract of the level asks for three things: a review in a fresh context at the recorded level (FEAT-042), the pull request limits (IMP-020) and green tests; the trail records them. (3) The CI job reads the level from the base branch, requires only the contract of that level and says in its result which level the repository is on, so level 1 is never presented as the whole cycle. (4) The gate of the level is the merge itself, decided by a person; no plan approval is asked. (5) Moving up is one command that adds what is missing and keeps the trail. Levels 2 and 3 are FEAT-006. Done after FEAT-038, FEAT-041 and FEAT-042. Acceptance: in an existing repository with no protocol file, one command opens a pull request with the setup, and from then on a pull request with no review in its trail does not merge.
+
+### FEAT-055: Audit report from the cycle trail
+- **Priority**: medium
+- **Epic**: EPIC-012
+- **Status**: open
+- **Found**: 2027-01-01, 2027-01-01, product strategy review
+- **Plan**: -
+- **Description**: The candidate for the first paid feature (ADR-0017): a report for an auditor or a customer, made from the trails of one or more repositories over a period: each merged change with its path, gates, approvers, review level and exceptions (emergency, regularized), and the changes with no trail. Made at the customer, with no model and no network, as a readable document and as JSON, and signed so a later edit is detected. It is evidence for an audit such as SOC 2 or ISO 27001, never a statement of compliance. Waits for FEAT-038 and for a pilot that confirms the demand, so it has no release yet. To solve when planned: the signing key outside the developer's session, and the license check of the paid features through levix-platform.
+
 ## Improvements
 
 ### IMP-002: Adopt the protocol in this repository (dogfooding)
@@ -376,7 +392,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-10-28, 2026-10-28, gaps of the cycle with coding agents discussion
 - **Plan**: -
-- **Description**: Criticality 2 of the agent gaps. Never moving on with a failing test does not stop an agent from weakening a test, mocking everything or writing a test that asserts nothing. Pull request CI reports coverage of the changed lines with a minimum the project sets; mutation testing runs on the modules the plan marks as critical (cargo-mutants, Stryker, mutmut, go-mutesting); changing or deleting an existing test or assertion needs a justification in the pull request, checked by the review and the merge gate.
+- **Description**: Criticality 2 of the agent gaps. Never moving on with a failing test does not stop an agent from weakening a test, mocking everything or writing a test that asserts nothing. Pull request CI reports coverage of the changed lines with a minimum the project sets; mutation testing runs on the modules the plan marks as critical (cargo-mutants, Stryker, mutmut, go-mutesting); the reason asked for a deleted or skipped test or a removed assertion ships first in IMP-020, and here the review also judges whether the reason holds.
 
 ### IMP-007: Change scope checked against the plan
 - **Priority**: high
@@ -384,7 +400,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-10-28, 2026-10-28, gaps of the cycle with coding agents discussion
 - **Plan**: -
-- **Description**: Criticality 3 of the agent gaps. Agents refactor outside the plan and pull requests grow. The merge gate compares the diff with the files and modules the plan's milestones declare (allowed_scopes of IMP-004): changes outside them need a plan update or become backlog items. A pull request size limit in the configuration warns and asks to split.
+- **Description**: Criticality 3 of the agent gaps. Agents refactor outside the plan and pull requests grow. The merge gate compares the diff with the files and modules the plan's milestones declare (allowed_scopes of IMP-004): changes outside them need a plan update or become backlog items. The pull request size limit ships first in IMP-020.
 
 ### IMP-009: Review synthesis rules
 - **Priority**: medium
@@ -455,6 +471,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Take the integrity model of the MCP Skills extension (a complete manifest of files with SHA-256 digest and size, an approval bound to that manifest, and any changed, added or removed file revoking it) for the files dcp writes in a project, with or without MCP. dcp init and its upgrades (FEAT-041) record a manifest of the protocol's files (the instruction block, the bridge files, the entry skill, the Spec Kit files, the CI job) for the pinned dcp version; dcp status and the CI job compare the files with it and report each one that differs from what that version writes. A difference is not refused by itself: it is the input of the review rule for the protocol's files (ADR-0013, FEAT-044), which then knows exactly which files changed and that the others are untouched. Checked when planned against what FEAT-044 already delivers, to add the manifest there instead of a second mechanism. Acceptance: a hand edit of one protocol file is named by dcp status and by the CI job, and a dcp upgrade that rewrites the files leaves no difference.
 
+### IMP-020: Pull request limits: size and changed tests
+- **Priority**: high
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2027-01-01, 2027-01-01, product strategy review
+- **Plan**: -
+- **Description**: The two checks of level 1 (FEAT-054) that need no plan, run by the CI job with no model. (1) Size: a pull request above the limit of changed lines set in the configuration, generated files and lockfiles left out, warns or fails, as the project sets, and asks to split. (2) Tests: a deleted or skipped test, or a removed assertion, needs a reason in the pull request; without it the check fails. Taken from IMP-006 and IMP-007, whose other parts stay in v3.2.0. Acceptance: a pull request that deletes a test with no reason fails, and the same one with a reason passes and shows it in the result.
+
 ## Adjustments
 
 ### ADJ-001: Engine binary renamed to dcp
@@ -494,7 +518,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-11-14, owner's licensing decision
 - **Plan**: -
-- **Description**: The owner decided on 2026-11-14 that the protocol becomes proprietary from engine 0.46.2 on, replacing the decision of 2026-11-06 (MIT OR Apache-2.0): the engine holds the state machine, the phase contracts and the instructions of the development cycle, not only checks. The source code is visible to customers only so they can audit what they run; the repository is private; binaries are published in the releases repository. Done with the decision: the interim LICENSE notice, the license field of the crates, the plugin and the Spec Kit preset, the README and the vision. Versions already published under MIT OR Apache-2.0 stay under those licenses. Still open: the final license text and the terms for binaries, written by counsel, replace the interim notice; the pitch and the public releases mirror follow the decision; dependencies stay permissive.
+- **Description**: The owner decided on 2026-11-14 that the protocol becomes proprietary from engine 0.46.2 on, replacing the decision of 2026-11-06 (MIT OR Apache-2.0): the engine holds the state machine, the phase contracts and the instructions of the development cycle, not only checks. The source code is visible to customers only so they can audit what they run; the repository is private; binaries are published in the releases repository. Done with the decision: the interim LICENSE notice, the license field of the crates, the plugin and the Spec Kit preset, the README and the vision. Versions already published under MIT OR Apache-2.0 stay under those licenses. Still open, before the public launch (v3.1.0): the final license. On 2027-01-01 the owner approved the direction: a source-available license in place of the closed repository, the Fair Core License (FCL-1.0-ALv2) as the base text, for this product only. Nothing changes until counsel reviews the text and the owner approves it in a decision record; to settle with counsel: whether the ban on competing use covers a free copy, the ownership of the files dcp writes in users' projects, the terms of the binaries, outside contributions, and publishing a new repository instead of the history. The final text and the terms for binaries replace the interim notice; the pitch and the public releases mirror follow the decision; dependencies stay permissive.
 
 ## Epics
 
@@ -532,7 +556,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Priority**: high
 - **Status**: open
 - **Found**: 2026-10-25, 2026-10-25, platform strategy discussion
-- **Description**: Execution without manual installs, Spec Kit built into the engine with no uv, Python, bash or PowerShell, standard-library search, onboarding in three levels, the protocol served by the signed engine and the open source distribution under MIT OR Apache-2.0, with the name's trademark registered before the public launch.
+- **Description**: Execution without manual installs, Spec Kit built into the engine with no uv, Python, bash or PowerShell, standard-library search, onboarding in three levels, the protocol served by the signed engine and the public launch with v3.1.0, free for development (ADR-0017), with the name's trademark registered before it.
 
 ### EPIC-007: Infrastructure as code
 - **Priority**: medium
