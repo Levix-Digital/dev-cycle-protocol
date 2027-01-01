@@ -9,16 +9,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### BUG-007: Backlog items closed as done before the pull request merges
 - **Severity**: medium
 - **Epic**: EPIC-001
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-11-14, levix-website delivery, cross-project message of 2026-11-14
-- **Plan**: -
+- **Plan**: dev_cycle_protocol_backlog_items_close_when_merged
 - **Description**: check_milestone marks a plan completed as soon as every milestone is checked (update_plan_status does the same when the plan is set to completed), and sync_plan_items then closes the plan's backlog items as done. Milestones are checked during implementation, before the pull request merges and before the release or deploy is verified, so docs/BACKLOG.md says an item is done while its change is still in review; projects restore the backlog by hand and close the item in a follow-up pull request. The item should close only when its change is merged (the merge gate) or, where the cycle verifies a deploy, when that verification passes; until then it stays in_progress with the plan. Seen by levix-website on 2026-11-14.
 
 ### BUG-009: Gate 8 refuses a low bug the user moved to a later release
 - **Severity**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-16, 2.10.0-rc.2
-- **Plan**: -
+- **Plan**: dev_cycle_protocol_gate_8_accepts_a_low_bug_moved_on
 - **Description**: dev-cycle-protocol says a low bug of the release moved on is the user's decision, and gate 8 lists the open items of the release for the user to move or finish. But with backlog.bug_deadline next_release, gate 8 reports a low bug scheduled in a later release as not triaged ('scheduled for v2.10.1; the deadline is v2.10.0') and fails, and --accept-open-bugs does not cover it, so the only way through is to keep the bug in the release or to fix it. Seen on v2.10.0 with BUG-008. The deadline should accept a bug the user moved on with a recorded reason (or gate 8 should take --accept-open-bugs for it), and the skill and docs/configuration.md should say the same thing.
 
 ## Features
