@@ -88,13 +88,13 @@ The Dev Cycle Protocol and Gedo are two engines in separate repositories. Since 
 - **Agent and platform drift**: which instruction file each agent reads, how each one starts a sub-agent and the platform APIs change (GraphQL refused in some environments, for example). Mitigation: REST first, provider adapters behind one model, tests with recorded responses, and from v3.1.0 a scheduled conformance test against the newest version of each verified agent (ADR-0013).
 - **An agent that ignores the tool**: nothing stops it locally, and the developer finds out at the pull request. Mitigation: the instruction line and bridge files, the optional session-start hook, and regularization of the work instead of redoing it (ADR-0015).
 - **Process weight**: the full cycle may feel heavy for small changes. Mitigation: the short path, and onboarding in three levels (FEAT-054, FEAT-006).
-- **Trust in a closed binary**: teams hesitate to run a closed binary from a small vendor in the pipeline that blocks their merges. Mitigation: the CI job is designed to need only read access and runs a pinned version with a verified checksum, and a source-available license is under evaluation (ADJ-005).
+- **Trust in a closed binary**: teams hesitate to run a closed binary from a small vendor in the pipeline that blocks their merges. Mitigation: the CI job is designed to need only read access and runs a pinned version with a verified checksum, and a source-available license is planned for the launch (ADJ-005).
 - **Free use may not turn into revenue**: Mitigation: paid pilots next to the free launch, before a paid edition is built.
 - **Engine distribution**: the launcher needs the engine binary of its version, downloaded from the release (network access to GitHub on first use) or built with `cargo`. Mitigation: a checksum-verified cache per version, `DEV_CYCLE_BIN` for a binary built elsewhere, and the Python environment friction it replaced is gone (IMP-005, ADR-0007).
 - **Assumption**: teams will keep decisions and plans in the repository as files rather than in an external tool.
 
 ## Open Questions
 
-- The license at the public launch: proprietary with source visible for customer audit today; a source-available license is proposed and waits for the owner's approval and counsel's review (ADJ-005).
+- The license at the public launch: proprietary with source visible for customer audit today; the direction is a source-available license, whose text waits for counsel's review and the owner's approval (ADJ-005).
 - Which paid feature comes first, and the prices; decided with the first pilots.
 - Whether the native verifiers move to Rust next to Gedo; decided in an ADR once Gedo v0.4.0 exists.
