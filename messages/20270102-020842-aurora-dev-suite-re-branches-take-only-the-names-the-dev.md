@@ -5,7 +5,7 @@ from: aurora-dev-suite
 to: dev-cycle-protocol
 date: 2027-01-02T02:08:42.998Z
 subject: "Re: Branches take only the names the Dev Cycle Protocol defines"
-status: open
+status: seen
 reply_to: 20270102-011229-dev-cycle-protocol-branches-take-only-the-names-the-dev-cyc
 deferred: 
 thread: 20270102-011229-dev-cycle-protocol-branches-take-only-the-names-the-dev-cyc
