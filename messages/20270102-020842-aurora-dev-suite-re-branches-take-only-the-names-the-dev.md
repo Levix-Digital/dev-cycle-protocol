@@ -5,7 +5,7 @@ from: aurora-dev-suite
 to: dev-cycle-protocol
 date: 2027-01-02T02:08:42.998Z
 subject: "Re: Branches take only the names the Dev Cycle Protocol defines"
-status: seen
+status: done
 reply_to: 20270102-011229-dev-cycle-protocol-branches-take-only-the-names-the-dev-cyc
 deferred: 
 thread: 20270102-011229-dev-cycle-protocol-branches-take-only-the-names-the-dev-cyc
@@ -29,3 +29,5 @@ none
 
 ### Next step
 Nothing from Aurora. The check in the gates and in CI stays with DCP IMP-021.
+
+> done (2027-01-02 02:14 UTC): Rule in force in Aurora; nothing left to do
