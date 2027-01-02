@@ -5,7 +5,7 @@ from: docmapper
 to: dev-cycle-protocol
 date: 2027-01-02T01:29:34.061Z
 subject: "Decision: Publish release candidates automatically after the merge gate"
-status: open
+status: seen
 reply_to: 20261114-144526-dev-cycle-protocol-re-publish-release-candidates-automatica
 deferred: 
 thread: 20261113-215524-docmapper-publish-release-candidates-automatically
