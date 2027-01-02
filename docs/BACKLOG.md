@@ -496,6 +496,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The two checks of level 1 (FEAT-054) that need no plan, run by the CI job with no model. (1) Size: a pull request above the limit of changed lines set in the configuration, generated files and lockfiles left out, warns or fails, as the project sets, and asks to split. (2) Tests: a deleted or skipped test, or a removed assertion, needs a reason in the pull request; without it the check fails. Taken from IMP-006 and IMP-007, whose other parts stay in v3.2.0. Acceptance: a pull request that deletes a test with no reason fails, and the same one with a reason passes and shows it in the result.
 
+### IMP-021: Branch names checked by the gate and by CI
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2027-01-02, review of branch names across the projects, 2027-01-01
+- **Plan**: -
+- **Description**: Branch names outside the protocol's table (devops-release) are refused, not only warned about. Today gate 3 only warns, and only about the feat/NNN-slug form of Spec Kit features, so 115 of this repository's first 134 pull requests used other names. (1) The gates and the CI check refuse a work branch whose name is not in the table, and the message says which names are valid. (2) Decide whether perf/<slug> enters the table: perf: is already a valid commit type, and Grizzly uses perf/ branches.
+
 ## Adjustments
 
 ### ADJ-001: Engine binary renamed to dcp
