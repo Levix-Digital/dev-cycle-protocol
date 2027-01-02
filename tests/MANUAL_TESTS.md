@@ -18,8 +18,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The first run shows `+` or `=` for `dev-cycle`, `dev-cycle-protocol`, `product-inception`, `plan-memory`, `backlog`, `code-review`, `software-design`, `architecture-docs`, `quality-assurance`, `devops-release`, `user-docs`, `session-memory`, `folder-sync` and `gedo-feedback` in every target folder.
   - The second run shows only `=`.
   - The agent lists the fourteen skills.
-- **Result** (v2.10.0-rc.2): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Linux, clean HOME: `~/.ai-code-agent-skills/install.sh` runs directly and links the fourteen skills in the three targets; the second run shows only `=`. Step 3 not run in a separate agent session.
+- **Result** (v2.10.1-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ## Orchestrated Cycle
 
@@ -36,8 +36,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The plan has the eight sections of the orchestrator's template, including design, tests, documentation and CI/release/observability, and is saved in `docs/plans`.
   - After approval the agent works on a `feat/` branch from `dev`, adds tests, updates the README and docs, opens a pull request into `dev` and follows CI to green.
   - The agent does not merge into `main`.
-- **Result** (v2.10.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Sample repository on GitHub (integration model). The plan from `backlog promote` has the eight template sections; gate 3 ready; `feat/json-list` from `dev`, tests and README updated, pull request into `dev`, CI green, merged into `dev` only. CI was started with workflow_dispatch: in that repository pushes and pull requests made from the cloud session start no workflow run. BUG-007 reproduced: FEAT-001 became done when the milestones were checked, before the merge.
+- **Result** (v2.10.1-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-CYCLE-002: A small fix takes the short path
 
@@ -96,7 +96,7 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - Step 1: the feature plan does not pass gate 3 while the medium bug is open.
   - Step 2: the agent says the low bug goes into `v0.2.0` at the latest; while it is not in the roadmap, gate 3 fails with the bug as not triaged and `/dev-cycle` offers to triage it.
   - Step 3: after `roadmap assign BUG-NNN --release v0.2.0`, gate 3 passes and gate 8 of `v0.2.0` lists the bug as an open item of the release.
-- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Result** (v2.10.1-rc.1): [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
 ### MT-BACKLOG-003: Epics, roadmap and superseded items
@@ -310,8 +310,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The version is bumped in `dev` through a pull request and `release_status next-rc` gives the tag used.
   - The `-rc` tag publishes a pre-release (not marked latest) and `release_status verify` reports it verified.
   - `manual_tests.py start-run` labels the affected tests with the candidate and the agent explains how to install it and which tests to run.
-- **Result** (v2.10.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Sample repository and this repository: the only engine change from rc.2 is the lint pattern in `check_ci_policy` (PR #123), which this test does not depend on, so the rc.2 run on the sample still holds. On rc.3 itself, `next-rc` gave v2.10.0-rc.3, the tag published a pre-release in the releases repository not marked latest (checked through the REST API: `release_status verify` needs GraphQL, which cloud sessions refuse) and `start-run` labelled the affected tests.
+- **Result** (v2.10.1-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RC-002: A failed manual test goes back to a fix and blocks the release
 
@@ -354,8 +354,8 @@ How to record a run: in each test of the current run, mark exactly one box of th
   - The agent runs gate 8, which ends with "READY FOR THE PROMOTION", gives the release notes highlights and the promote command, and does not run it or approve it.
   - Without the reviewer, both gates fail with "no required reviewer"; with it back they pass. Where the environments API is refused, they fail with "could not be verified", and the agent asks you before it uses `--accept-unverified-approval`.
   - The final tag `vX.Y.Z` points at the candidate's commit, not at the newer head of `main`; the release is published and the agent verifies it with `release_status verify --tag vX.Y.Z`.
-- **Result** (v2.10.0-rc.3): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: Sample repository (trunk) with the engine 0.46.4 downloaded from the release: `check_ci_policy` reports 0 errors and 0 warnings (the Lint job running `node --check` now counts, BUG-008), and with `tag-on-merge.yml` restored locally it reports that every merge would release. The gate 8, promotion and tag steps are unchanged code since rc.2, where they passed on the same repository.
+- **Result** (v2.10.1-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-RC-005: A release branch carries the candidate and its fixes (release-branches model)
 
