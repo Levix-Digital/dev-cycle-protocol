@@ -11,7 +11,8 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Items**: IMP-005, BUG-005, BUG-006, BUG-003, IMP-013, BUG-008
 
 ## v2.10.1: Release approval enforced
-- **Status**: planned
+- **Status**: released
+- **Released**: 2027-01-02
 - **Goal**: No release is published without the user's approval: every publishing environment has a required reviewer, checked at the release gate, and the agent never runs a publishing workflow
 - **Items**: IMP-014, BUG-009, BUG-007
 
